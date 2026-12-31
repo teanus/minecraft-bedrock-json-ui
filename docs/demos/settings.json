@@ -1,0 +1,97 @@
+{
+  "format": "uix/1",
+  "namespace": "aurora",
+  "name": "Параметры неба",
+  "version": [
+    1,
+    0,
+    1
+  ],
+  "customForms": {
+    "sky": {
+      "title": "Параметры неба",
+      "size": [
+        266,
+        197
+      ],
+      "fields": [
+        {
+          "type": "slider",
+          "text": "Яркость",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 60
+        },
+        {
+          "type": "toggle",
+          "text": "Показывать звёзды",
+          "default": true
+        },
+        {
+          "type": "dropdown",
+          "text": "Время суток",
+          "options": [
+            "Утро",
+            "Полдень",
+            "Закат"
+          ],
+          "default": 2
+        },
+        {
+          "type": "input",
+          "text": "Профиль",
+          "placeholder": "Название",
+          "default": "Север"
+        }
+      ],
+      "children": [
+        {
+          "type": "panel",
+          "id": "back",
+          "style": {
+            "color": "#162a42",
+            "edge": "#5899aa"
+          }
+        },
+        {
+          "type": "scene",
+          "id": "dusk",
+          "rect": [
+            4,
+            4,
+            258,
+            43
+          ],
+          "style": {
+            "variant": "aurora",
+            "shade": 0.76
+          }
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "rect": [
+            14,
+            9,
+            169,
+            28
+          ],
+          "text": "Параметры неба",
+          "fontScale": 1.27,
+          "align": "left"
+        },
+        {
+          "type": "form",
+          "id": "editor",
+          "rect": [
+            10,
+            53,
+            246,
+            133
+          ]
+        }
+      ]
+    }
+  }
+}

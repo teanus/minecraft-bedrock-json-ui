@@ -1,0 +1,66 @@
+{
+  "format": "uix/1",
+  "namespace": "polar_note",
+  "name": "Метка базы в чате и инвентаре",
+  "version": [
+    1,
+    0,
+    1
+  ],
+  "nativeFiles": {
+    "ui/polar_note/labels.json": {
+      "namespace": "polar_note",
+      "caption": {
+        "type": "label",
+        "text": "POLAR  /  01",
+        "color": [
+          0.61,
+          1,
+          0.85
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 12,
+        "font_scale_factor": 0.8,
+        "anchor_to": "top_right",
+        "anchor_from": "top_right",
+        "offset": [
+          -10,
+          34
+        ]
+      }
+    },
+    "ui/chat_screen.json": {
+      "namespace": "chat",
+      "chat_screen_content": {
+        "modifications": [
+          {
+            "array_name": "controls",
+            "operation": "insert_back",
+            "value": [
+              {
+                "station@polar_note.caption": {}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ui/inventory_screen.json": {
+      "namespace": "crafting",
+      "recipe_inventory_screen_content": {
+        "modifications": [
+          {
+            "array_name": "controls",
+            "operation": "insert_back",
+            "value": [
+              {
+                "station@polar_note.caption": {}
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c101a">
+  <meta name="description" content="UIX для Minecraft Bedrock. Пиксельные иконки на прозрачном фоне, интерактивные примеры JSON UI и готовые сборки для PMMP, Nukkit и BDS.">
+  <title>Пиксельные иконки · UIX Bedrock</title>
+  <link rel="icon" href="assets/cube.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="preload" href="assets/hero.png" as="image">
+  <script defer src="assets/catalog.js"></script>
+  <script defer src="assets/sprites.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/></symbol>
+ <symbol id="i-frames" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 9h20M9 9v11"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m5-5-5 5-5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.7c-2.2-2.5-6-2.3-8.5.6-2.5-2.9-6.3-3.1-8.5-.6-4.7 5.2 2 10.5 8.5 15 6.5-4.5 13.2-9.8 8.5-15Z"/></symbol>
+ <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+ <symbol id="i-yes" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M9 21H4a1 1 0 0 1-1-1v-5m12 6h5a1 1 0 0 0 1-1v-5M8 8h8v8H8z"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10M7.5 4.5l9 5"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7 2 12l5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+ <symbol id="i-git" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.58.1.8-.25.8-.56v-2.22c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.69-1.27-1.69-1.05-.72.08-.71.08-.71 1.15.08 1.76 1.19 1.76 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.24.73-1.53-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.12-3.05 0 0 .96-.3 3.17 1.18a10.94 10.94 0 0 1 5.76 0c2.19-1.48 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.15v3.22c0 .32.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+</svg>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#icons" aria-label="UIX, главная"><img src="assets/cube.svg" width="37" height="37" alt=""><img src="assets/logo.svg" width="58" height="31" alt="UIX"></a>
+    <nav aria-label="Разделы">
+      <a href="#icons" aria-current="page"><svg><use href="#i-grid"/></svg>Иконки</a>
+      <a href="#interfaces"><svg><use href="#i-frames"/></svg>Интерфейсы</a>
+      <a href="#downloads"><svg><use href="#i-down"/></svg>Загрузки</a>
+    </nav>
+    <a class="github" href="https://github.com/teanus/minecraft-bedrock-json-ui" target="_blank" rel="noopener"><svg><use href="#i-git"/></svg>GitHub<svg class="mini"><use href="#i-arrow"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+ <noscript>Для фильтрации включи JavaScript. <a href="packages/UIX-Icons.zip" download>Скачать все иконки</a></noscript>
+ <section id="icons" aria-label="Иконки">
+  <div class="hero">
+   <img class="hero-art pixel" src="assets/hero.png" alt="" fetchpriority="high">
+   <div class="hero-copy">
+    <div class="eyebrow"><i class="star"></i>Minecraft Bedrock</div>
+    <h1><img src="assets/title.svg" alt="Пиксельные иконки"></h1>
+    <p><span>83 иконки</span> <i></i> <span>8 размеров</span> <i></i> <span>659 PNG</span></p>
+    <a class="cta" href="packages/UIX-Icons.zip" download><svg><use href="#i-down"/></svg>Скачать все<span>ZIP</span></a>
+   </div>
+  </div>
+  <div class="controls">
+   <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" aria-label="Поиск иконок" placeholder="Название или ID"><kbd>/</kbd><button id="clear" hidden aria-label="Очистить поиск"><svg><use href="#i-close"/></svg></button></div>
+   <label class="size-select"><svg><use href="#i-ruler"/></svg><select id="px" aria-label="Размер PNG в пикселях"></select><svg><use href="#i-chevron"/></svg></label>
+   <div class="backgrounds" role="group" aria-label="Фон превью"></div>
+  </div>
+  <div class="categories">
+   <div id="filters" role="group" aria-label="Категории"></div>
+   <button id="saved" aria-label="Избранное" aria-pressed="false"><svg><use href="#i-heart"/></svg><b>Избранное</b> <span>0</span></button>
+  </div>
+  <div class="summary" hidden><span id="result" aria-live="polite"></span><button id="reset">Сбросить</button><button id="pack" hidden><svg><use href="#i-down"/></svg>Скачать подборку</button></div>
+  <div id="grid"></div>
+  <div id="empty" hidden></div>
+ </section>
+ <section id="interfaces" hidden>
+  <div class="intro"><div class="eyebrow"><i class="star"></i>Minecraft Bedrock</div><h1>Интерфейсы</h1><p>Открой макет, попробуй кнопки или скачай проект для своей сборки.</p></div>
+  <div id="showcases" class="demos"></div>
+  <div class="subhead"><h2>Коллекция «Рубин»</h2><a class="secondary" href="demos/r7.html" target="_blank" rel="noopener">Редактор R7 <svg><use href="#i-arrow"/></svg></a></div>
+  <div id="legacy" class="demos"></div>
+ </section>
+ <section id="downloads" hidden>
+  <div class="intro"><div class="eyebrow"><i class="star"></i>UIX 3.1.0</div><h1>Загрузки</h1><p>Скилл для Codex, графика и примеры для PMMP, BDS и Nukkit.</p></div>
+  <div id="featured"></div><h2>Проекты и сборки</h2><div id="files"></div>
+ </section>
+</main>
+<footer class="wrap"><span>UIX <b>·</b> Minecraft Bedrock JSON UI</span><a href="https://github.com/teanus/minecraft-bedrock-json-ui/releases/tag/v3.1.0" target="_blank" rel="noopener">Версия 3.1.0 <svg><use href="#i-arrow"/></svg></a></footer>
+<dialog id="detail" aria-labelledby="icon-title">
+ <button class="dismiss" aria-label="Закрыть" autofocus><svg><use href="#i-close"/></svg></button>
+ <div class="icon-info">
+  <div class="preview-pane"><div class="viewer"><img alt="" class="pixel" id="large"></div>
+   <div class="viewer-controls"><div class="backgrounds" role="group" aria-label="Фон иконки"></div><button id="zoom" aria-pressed="false">1:1</button></div>
+  </div>
+  <div class="inspector">
+   <span id="group"></span><h2 id="icon-title"></h2>
+   <button id="copy" title="Скопировать ID"></button>
+   <div class="legend">Размер PNG</div>
+   <div id="sizes" role="group" aria-label="Размер иконки"></div>
+   <div class="save-row"><a class="cta" id="png" download><svg><use href="#i-down"/></svg>Скачать PNG</a><button id="keep" aria-label="В избранное"><svg><use href="#i-heart"/></svg></button></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="image-dialog" aria-labelledby="image-title">
+ <button class="dismiss" aria-label="Закрыть" autofocus><svg><use href="#i-close"/></svg></button>
+ <h2 id="image-title"></h2><img id="full-image" alt="" class="pixel"><div class="actions" id="image-links"></div>
+</dialog>
+
+</body>
+</html>
