@@ -1,0 +1,34 @@
+# Local projects and builds
+/port.json
+/menu.json
+/*-out/
+/work/
+/outputs/
+/node_modules/
+**/node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets and live server data
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.sqlite*
+*.db
+server.properties
+ops.txt
+whitelist.json
+players/
+worlds/
+crashdumps/
+plugin_data/
+PMMP-R7/

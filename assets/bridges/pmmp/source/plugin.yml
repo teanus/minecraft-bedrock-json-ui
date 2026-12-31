@@ -1,0 +1,13 @@
+name: UIX
+main: UIX\Main
+api: 5.0.0
+version: 1.0.0
+commands:
+  uix:
+    description: Открыть интерфейс
+    usage: "/uix [экран]"
+    permission: uix.open
+permissions:
+  uix.open:
+    description: Просмотр форм UIX
+    default: true

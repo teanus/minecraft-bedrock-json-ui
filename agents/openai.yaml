@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bedrock JSON UI"
+  short_description: "Создание JSON UI с нуля для Bedrock, PMMP, BDS и Nukkit"
+  default_prompt: "Используй $minecraft-bedrock-json-ui, чтобы с нуля собрать интерфейс Bedrock, ресурс-пак и превью с проверкой состояний."

@@ -1,0 +1,15 @@
+name: R7Demo
+main: r7.R7Demo
+version: "2.0.0"
+api: ["1.1.0"]
+author: R7
+description: Семь меню Bedrock JSON UI с профилями игроков
+commands:
+  r7:
+    description: Открыть меню R7
+    usage: "/r7 [home|pass|mine|daily|clan|vote|style|shop]"
+    permission: r7demo.open
+permissions:
+  r7demo.open:
+    description: Просмотр демо R7
+    default: true

@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рубин • Конструктор Bedrock JSON UI</title>
+<style>
+:root{color-scheme:dark;--bg:#11131c;--layer:#191d29;--line:#323744;--fg:#f5f4f6;--dim:#a8b0c3;--gold:#ffd488;--light:#ffe8bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea,summary,label.file{transition:border-color .12s;background:#222736;border:1px solid #373f51;border-radius:7px;padding:8px 11px}
+button,select,summary,label.file,input[type=color]{cursor:pointer}button:hover,label.file:hover,select:hover{background:#313849}button:active{transform:translateY(1px)}
+*:focus-visible{outline:2px solid var(--gold);outline-offset:2px}input,select,textarea{width:100%;background:#131621}textarea{resize:vertical;display:block;min-height:60px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.4px}h2{font-size:17px}small,.small{font-size:12.5px;color:var(--dim)}header,.between,.line,.pills{display:flex;align-items:center;gap:8px}
+.between,header{justify-content:space-between;flex-wrap:wrap}header{padding:16px 2.6%;border-bottom:1px solid var(--line)}
+header .line{gap:10px;flex-wrap:wrap}.logo{image-rendering:pixelated;width:44px;height:44px;border-radius:9px}
+main{max-width:1720px;margin:auto;padding:20px 2.6%;display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:21px;align-items:start}
+.primary{background:var(--gold);color:#261c24;font-weight:650;border-color:var(--gold)}.primary:hover{background:var(--light)}
+section,aside{min-width:0}aside,.panel{background:var(--layer);border:1px solid var(--line);border-radius:12px}
+aside{padding:18px;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+nav button{padding:9px 2px;display:grid;gap:6px;justify-items:center;background:#1b202c;border-color:#282f3f;font-size:13px}
+nav canvas{width:28px;height:28px;image-rendering:pixelated}
+nav button.on,.pills button.on{color:var(--gold);background:#352c2e;border-color:#ac834b}
+.pills{gap:0}.pills button{font-size:13px;padding:6px 14px;border-radius:0}.pills button:first-child{border-radius:7px 0 0 7px}.pills button:last-child{border-radius:0 7px 7px 0}
+.board{position:relative;background:radial-gradient(ellipse,#303548,#131620 95%);padding:3.5%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game{display:block;width:100%;position:relative;aspect-ratio:400/238;image-rendering:pixelated}
+#game canvas{width:100%;display:block;image-rendering:pixelated}
+.hit{position:absolute;border-radius:0;background:transparent;border:0;outline:none;padding:0}
+.hit:hover,.hit:focus-visible{background:#fff2;outline:2px solid #fff7cd;outline-offset:-3px}
+.hit.selected{outline:2px dashed #ffe388;outline-offset:-2px}
+#bar{padding:13px 16px;border-bottom:1px solid var(--line)}#status{padding:12px 16px;font-size:13px;color:#c9d0df;min-height:44px;border-top:1px solid var(--line)}
+aside label:not(.file){display:block;margin-top:12px;color:#bbc3d6;font-size:13px}aside input,aside select,aside textarea{margin-top:5px;color:var(--fg);font-size:14px}
+hr{margin:17px 0;border:none;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+small{display:block}.gap{margin-top:12px}.soft{padding:15px 17px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.colors{display:flex;gap:10px;align-items:center}.colors label{display:grid;justify-items:center;font-size:12px;color:var(--dim);gap:4px}
+input[type=color]{width:52px;height:31px;padding:1px 3px}.export{display:grid;grid-template-columns:1.75fr 1fr;gap:8px}.link{background:none;color:var(--gold);border:0;padding:4px 0;text-align:left}
+details{margin-top:12px;color:var(--dim)}summary{background:none;border:0;padding:6px 0;color:var(--fg)}details p{margin-bottom:9px}
+dialog{max-width:min(420px,95vw);padding:24px;background:#1d2130;color:white;border:1px solid #454d61;border-radius:12px}dialog::backdrop{background:#050610b3}dialog p{margin:16px 0 22px;white-space:pre-line;overflow-wrap:anywhere}code{color:var(--light)}
+@media(max-width:1140px){main{grid-template-columns:minmax(0,1fr) 305px;gap:14px}nav button{font-size:12px}.board{padding:2%}}
+@media(max-width:940px){main{grid-template-columns:1fr;max-width:840px}aside{max-height:none}header .line{gap:6px}header{padding-block:12px}}
+@media(max-width:585px){header .line{width:100%;justify-content:center}.file,header button{font-size:12px}nav{grid-template-columns:repeat(4,1fr)}nav button{display:flex;align-items:center;justify-content:center}nav canvas{width:19px;height:19px}.board{padding:2px}.soft{padding:13px}main{padding-top:12px}h2{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="line"><canvas class="logo" id="logo"></canvas><div><h1>Рубин <span style="font-weight:400;color:#95a1b6">/ JSON UI</span></h1><small>Конструктор меню Minecraft Bedrock</small></div></div>
+<div class="line"><label class="file" for="import">Открыть проект</label><input hidden id="import" type="file" accept=".json"><button id="save">Сохранить проект</button><button class="primary" id="export">Скачать комплект ↓</button></div>
+</header>
+<main>
+<section>
+<nav id="tabs" aria-label="Экраны"></nav>
+<div class="panel">
+<div id="bar" class="between"><div class="line"><h2 id="screen"></h2><select id="pages" aria-label="Страница пропуска" style="width:auto;padding:4px 6px"></select></div>
+<div class="pills"><button id="play" class="on">Проверка</button><button id="edit">Правка</button></div></div>
+<div class="board"><div id="game"><canvas id="view" width="400" height="238"></canvas><div id="hits"></div></div></div>
+<div id="status" aria-live="polite"></div>
+</div>
+<div class="panel soft gap">
+<div><h2>Палитра</h2><small>Общая для семи экранов</small></div>
+<div class="colors"><label><input type="color" id="color">Шапка</label><label><input type="color" id="paper">Панель</label><label><input type="color" id="night">Баннер</label><label><input type="color" id="accent">Шкала</label></div>
+<select id="palette" style="width:auto" aria-label="Палитра"><option value="">Готовые темы</option><option value="ruby">Рубин</option><option value="ocean">Лагуна</option><option value="iris">Аметист</option><option value="amber">Медь</option></select>
+</div>
+<div class="between gap"><small>Превью использует свой шрифт. Раскладку в игре проверьте на клиенте Bedrock.</small><button class="link" id="reset">Сбросить нажатия</button></div>
+<details><summary>Как перенести изменения на сервер</summary>
+<p>«Сохранить проект» сохраняет редактируемый файл <code>R7.project.json</code>. Для сервера нажмите «Скачать комплект». После каждой новой установки увеличивайте номер сборки, чтобы клиент обновил кэш.</p>
+<p>Для PMMP и Nukkit замените ресурс-пак и <code>screens.json</code> в папке данных плагина. Для BDS используйте каталог <code>RP</code> и <code>BDS/BP</code>, обновив версии в мире. Для локального мира можно импортировать <code>R7-BDS.mcaddon</code> и включить оба пака.</p>
+<p>Проверка в браузере имитирует выбор кнопок. Состояние проверки не попадает в экспорт. Настройки нового профиля применяются при первом входе. Сервер подставляет опыт, баланс, награды и доступные значки пропуска. Подписи событий и набор картинок входят в ресурс-пак.</p></details>
+</section>
+<aside>
+<div class="between"><h2>Экран</h2><code id="tag"></code></div>
+<label>Заголовок<input id="title" maxlength="48"></label>
+<label>Текст баннера<textarea id="body" rows="3" maxlength="210"></textarea></label>
+<details open id="liveInputs"><summary>Стартовые данные игрока</summary>
+<div class="export"><label>Уровень<input type="number" min="1" max="50" id="level"></label><label>Получено до<input type="number" min="0" max="50" id="claimedThrough"></label></div>
+<div class="export"><label>Фрагменты<input type="number" min="0" max="1000000000" id="balance"></label><label>Цель XP<input type="number" min="1" max="1000000" id="goal"></label></div>
+<div class="export"><label>Опыт пропуска<input type="number" min="0" id="xp"></label><label>Опыт шахты<input type="number" min="0" id="mineXp"></label></div>
+<small class="gap">Для новых игроков. Правка сбрасывает пробные нажатия.</small></details>
+<label id="progressBlock">Заполнение шкалы <span id="percent"></span><input type="range" min="0" max="100" id="progress"></label>
+<hr>
+<div class="between"><h2>Кнопка</h2><code id="idx"></code></div>
+<label>Место на экране<select id="which"></select></label>
+<label id="voteBlock">Название события<input id="voteName" maxlength="21"></label>
+<label id="txtBlock">Подпись<textarea id="text" rows="2" maxlength="100"></textarea></label>
+<label id="altBlock">Подпись после выбора<textarea id="alt" rows="2" maxlength="100"></textarea></label>
+<label id="iconBlock">Иконка<select id="icon"></select></label>
+<small class="gap">Сохраняйте переменные в фигурных скобках. Щёлкните по шкале пропуска в режиме «Правка», чтобы изменить строку опыта.</small><div id="rewardBlock" class="export"><label>Начислить<select id="reward"><option value="balance">Фрагменты</option><option value="coins">Монеты</option><option value="keys">Ключи</option><option value="gems">Сапфиры</option></select></label><label>Кол-во<input id="amount" type="number" min="1" max="1000000"></label></div>
+<label id="costBlock">Цена в R7<input id="cost" type="number" min="1" max="1000000"></label>
+<label id="infoBlock">Описание при нажатии<textarea id="info" rows="3" maxlength="450"></textarea></label>
+<small id="act" class="gap"></small>
+<hr>
+<h2>Экспорт</h2><div class="export"><label>Размер окна<select id="scale"><option value="1">400 × 238</option><option value="0.75">300 × 179</option></select></label><label>Версия 1.0.X<input id="version" type="number" min="1" max="65535" step="1"></label></div>
+<button id="shot" class="gap" style="width:100%">Скачать превью PNG</button><button id="pack" class="gap" style="width:100%">Только ресурс-пак</button>
+</aside>
+</main>
+<dialog id="message"><h2 id="msgtitle"></h2><p id="msgbody"></p><button hidden id="buy" class="primary">Купить</button><form method="dialog"><button class="gap">Закрыть</button></form></dialog>
+<script>
+/* Рубин • исходные данные. Индекс кнопки задаёт её место в форме. */
+'use strict';
+const ids=['pass','mine','daily','clan','vote','style','shop'];
+const faces={
+  pass:'Боевой пропуск',mine:'Задания шахтёра',daily:'Ежедневные награды',clan:'Клан «Аврора»',
+  vote:'Голосование за событие',style:'Персонализация',shop:'Магазин фрагментов'
+};
+const group=id=>id.startsWith('pass')?'pass':id;
+const marker=id=>'[R7:'+group(id)+'] ';
+const pathFor=(id,n,alt=false)=>'textures/r7/cards/'+id+'_'+String(n).padStart(2,'0')+(alt?'_alt':'');
+const defaultTheme={color:'#b91d3a', paper:'#e4dfd5', night:'#19152f', accent:'#ffbd46', scale:1,version:3,
+  progress:{pass:73,mine:81}, voteNames:['Небесный груз','Хранитель','Разлом','Осада крепости','Сердце солнца','Тайник']};
+function design(){
+  const data={},art={},layout={};
+  data.home={title:'Рубин  /  Меню сервера',body:'Привет, {player}!\nФрагменты  {balance}    •    Ключи  {keys}\nСапфиры  {gems}    •    Монеты  {coins}\nНаграды и покупки действуют внутри R7.',buttons:ids.map(id=>({text:faces[id],action:'open:'+id}))};
+  data.home.live={version:2,level:17,xp:3265,goal:4500,balance:325,claimedThrough:13,mineXp:5247,mineGoal:6500,icons:[...symbols]};
+  let id, f;
+  const screen=(name,body)=>{
+    id=name; f=data[id]={title:marker(id)+faces[group(id)],body,buttons:[]};
+    art[id]=[];layout[id]=[];
+  };
+  function add(rect,box,style,icon,text,action,alt,altText,selected){
+    const n=f.buttons.length;
+    const b={text,image:pathFor(id,n),action};
+    if(alt) b.altImage=pathFor(id,n,true);
+    if(altText!=null)b.altText=altText;
+    if(selected)b.selected=true;
+    f.buttons.push(b);art[id].push({style,icon,...(alt?{alt}:{})});layout[id].push({rect,box});
+  }
+  const back=(to='home')=>add([8,6,22,21],null,'nav','back','Назад','open:'+to);
+  const info=s=>'info:'+s;
+  const passKey=i=>i===2?'pass':'pass'+i;
+  for(const p of [2,1,3,4,5]){
+    screen(passKey(p),'Уровень {level} / 50    •    Фрагменты  {balance}');
+    for(let i=0;i<10;i++){
+      const lv=10*(p-1)+i, v=lv+1, taken=v<=13, ready=v>13&&v<=17;
+      const icon=i===9?'key':i===4?'gem':'shard';
+      add([12+i%5*76,104+44*Math.floor(i/5),72,41],[30,11,40,24,'c','w',.94],
+        taken?'taken':ready?'ready':v===18?'next':'locked',icon,'Ур. {tier}\n'+(i===9?'Ключ':'×{amount}'),
+        taken?info('Награда уже получена.'):ready?'claim':info('Достигните уровня '+v+', чтобы забрать награду.'),ready?'taken':null);
+      Object.assign(f.buttons[i],{tier:v,icon,amount:i===9?1:i===4?40:Math.floor(v/2)+10,reward:i===9?'keys':i===4?'gems':'balance'});
+    }
+    add([12,200,28,23],null,'plain','left','Ранее','open:'+passKey(p===1?5:p-1));
+    add([42,200,58,23],[0,0,58,21,'c','d'],'flat','',p+' / 5',info('Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать.'));
+    add([102,197,105,28],[27,2,74,21,'c','d'],'plain','shard','Магазин','open:shop');
+    add([213,197,145,28],[25,2,118,21,'c','w'],'primary','gift','Забрать всё ({available})','all');
+    add([360,200,28,23],null,'plain','right','Далее','open:'+passKey(p===5?1:p+1));back();
+    add([69,62,212,29],[0,12,210,15,'l','w',1],'flat','','Опыт {xp} / {goal}   •   ещё {remaining}','refresh');f.buttons[16].meter='pass';
+  }
+  screen('mine','Задание   •   Жар горна\nОпыт  {mineXp} / {mineGoal}');
+  const tools=['leaf','wing','flask','forge','leaf','anvil','fire','emerald','key','wing','flask','leaf','anvil','fire','emerald','key'];
+  const tasks=['Добудьте 20 камней','Соберите 8 углей','Выплавьте 4 слитка','Сделайте печь','Найдите жилу меди','Почините кирку','Выплавьте 32 слитка железа','Найдите изумруд','Откройте сундук','Пройдите 100 блоков под землёй','Используйте зелье','Добудьте 16 единиц лазурита','Переименуйте кирку','Посетите лавовое озеро','Продайте 8 изумрудов','Найдите древний ключ'];
+  for(let i=0;i<16;i++){
+    add([17+(i<8?i:15-i)*47,120+44*Math.floor(i/8),38,39],[0,0,12,10,'c','w',.85],
+      i<6?'taken':i===6?'ready':'locked',tools[i],String(i+1),info('Этап '+(i+1)+'. '+tasks[i]+'. '+(i<6?'Выполнено.':i===6?'Прогресс 18 / 32.':'Сначала завершите предыдущий этап.')));
+  }back();
+  add([73,90,201,9],null,'flat','','Опыт шахтёра','refresh');f.buttons[17].meter='mine';
+  screen('daily','День  {day} / 7\nСапфиры  {gems}    •    Монеты  {coins}');
+  ['gold','flask','gold','gem','flask','coins','key'].forEach((icon,i)=>{
+    add([12+i*54,118,51,65],[1,39,49,24,'c','d',.96],
+      i===0?'ready':'locked',icon,'День '+(i+1)+'\n{amount}',
+      i===0?'claim':info('Награда откроется в день '+(i+1)+'.'),i===0?'taken':null);
+    Object.assign(f.buttons[i],{day:i+1,amount:[25000,10,50000,25,25,15,1][i],reward:['coins','balance','coins','gems','balance','coins','keys'][i]});
+  });
+  add([88,191,224,30],[3,0,218,26,'c','w',1.04],'primary','','Забрать награду','all');
+  back();
+  screen('clan','Уровень 4    /    Состав  6 из 25\nКазна  1 725 000    •    Очки  7\nPvP выкл.    •    Тег включён');
+  ['Участники','Точки клана','Казна','Прокачка'].forEach((text,i)=>{
+    add([12+i*95,119,91,63],[1,40,89,18,'c','d',.98],'tile',['helm','home','coins','gem'][i],text,
+      info(['В сети 3 из 6 участников. Лидер — Север.','Главная база • 245, 68, −310.','На счету 1 725 000 монет.','Следующий уровень — 5. Не хватает 3 очков.'][i]));
+  });
+  add([12,194,185,28],[0,0,185,25,'c','d'],'plain','','Все кланы',info('Аврора  •  Маяк  •  Риф  •  Пламя'));
+  add([203,194,185,28],[0,0,185,25,'c','w'],'primary','','Управление',info('Демо управления. Здесь можно открыть меню прав, тегов и заявок.'));back();
+  screen('vote','До итогов  13:34         Голосов  88       Вес голоса  5\nСейчас   •   Осада крепости     /     Верхний мир');
+  [11,16,4,27,8,22].forEach((v,i)=>{
+    add([12+i%3*127,81+72*Math.floor(i/3),122,69],[1,47,120,20,'c','d',.96],
+      'option',['crate','mask','eye','tower','sun','chest'][i],'Выбрать  '+v,'vote','voted','Твой выбор  '+v,i===3);
+  });back();
+  screen('style','Звезда  4    •    Бонус голосов  +4\nПремиум активен');
+  ['Звук при убийстве','Звук при крите','Звук при смерти','Частицы крита','Цвет никнейма','Скин ловушки','Скин стана','Эффект телепорта','Эффект убийства','Эффект смерти'].forEach((text,i)=>{
+    const on=![2,8].includes(i), value=['Гром','Всплеск','Колокол','Капли воды','Зелёный','Бирюзовый','Фиолетовый','Звёздная пыль','Искры','Туман'][i];
+    add([12+i%2*190,81+29*Math.floor(i/2),186,28],[32,2,134,22,'l','d',.91],
+      on?'on':'off',['sword','disc','skull','star','tag','ice','box','pearl','heart','skull'][i],
+      text+'\n'+(on?value:'Выключено'),'toggle',on?'off':'on',text+'\n'+(on?'Выключено':value));
+  });back();
+  screen('shop','Фрагменты   {balance}\nВыберите товар');
+  ['Ключ от контейнера','Ключ ресурсов','Оружейный ключ','Ключ сфер','Сапфиры ×100','Монеты ×50','Яйцо дракона'].forEach((text,i)=>{
+    const cost=[150,120,140,350,250,400,900][i], available=cost<=325;
+    add(i===6?[12,185,376,39]:[12+i%2*190,84+33*Math.floor(i/2),186,32],
+      i===6?[145,6,130,24,'c','w']:[36,3,133,23,'l','d',.96],i===6?'special':available?'afford':'costly',
+      ['key_blue','key_green','key_red','key','gem','coins','egg'][i],text+'\n{cost} фрагм.',
+      info('Покупка в R7'));
+    Object.assign(f.buttons[i],{sku:['container','resources','weapon','spheres','sapphire','coins','egg'][i],cost});
+  });back('pass');
+  return {data,layout,art,theme:JSON.parse(JSON.stringify(defaultTheme))};
+}
+
+
+/* Детерминированная растровая графика. Все координаты в пикселях. */
+const raw=new Map();
+function rgb(c){
+ if(!raw.has(c))raw.set(c, [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),c.length===9?parseInt(c.slice(7,9),16):255]);
+ return raw.get(c);
+}
+function mix(a,b,t){
+ const x=rgb(a),y=rgb(b);return '#'+x.slice(0,3).map((v,i)=>Math.round(v+(y[i]-v)*Math.min(1,Math.max(0,t))).toString(16).padStart(2,'0')).join('');
+}
+const light=(a,t=.4)=>mix(a,'#fffee9',t),dark=(a,t=.4)=>mix(a,'#160f27',t);
+function rng(n){return k=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return Math.floor(n*k/4294967296);};}
+class Raster{
+ constructor(w,h,c){this.w=w;this.h=h;this.data=new Uint8ClampedArray(w*h*4);if(c)this.r(0,0,w,h,c);}
+ r(x,y,w,h,c){
+  if(w<=0||h<=0)return;const a=typeof c==='string'?rgb(c):c;
+  const x0=Math.max(0,Math.round(x)),x1=Math.min(this.w,Math.round(x+w)),y1=Math.min(this.h,Math.round(y+h));
+  for(let j=Math.max(0,Math.round(y));j<y1;j++)for(let i=x0;i<x1;i++)this.data.set(a,(j*this.w+i)*4);
+ }
+ dot(x,y,c){this.r(x,y,1,1,c);}
+ star(x,y,s=2,c='#ffdf65'){
+  this.r(x-s,y,s*2+1,1,c);this.r(x,y-s,1,s*2+1,c);this.dot(x,y,'#fffef6');
+ }
+ line(x,y,u,v,c,w=1){
+  const steps=Math.max(Math.abs(u-x),Math.abs(v-y),1);
+  for(let i=0;i<=steps;i++)this.r(x+(u-x)*i/steps,y+(v-y)*i/steps,w,w,c);
+ }
+ disc(x,y,a,b,c){
+  for(let i=-b;i<=b;i++){const s=Math.round(a*Math.sqrt(1-i*i/(b*b)));this.r(x-s,y+i,2*s+1,1,c);}
+ }
+ poly(v,c){
+  const ys=v.filter((e,i)=>i%2===1);
+  for(let y=Math.min(...ys);y<Math.max(...ys);y++){
+    const xs=[];
+    for(let k=0;k<v.length;k+=2){
+      let x1=v[k],y1=v[k+1],x2=v[(k+2)%v.length],y2=v[(k+3)%v.length];
+      if((y1<=y&&y2>y)||(y2<=y&&y1>y))xs.push(Math.round(x1+(y+.5-y1)*(x2-x1)/(y2-y1)));
+    }
+    xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)this.r(xs[i],y,xs[i+1]-xs[i],1,c);
+  }
+ }
+ blit(src,x,y,w=src.w,h=src.h){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const k=4*(Math.floor(j*src.h/h)*src.w+Math.floor(i*src.w/w));
+   if(src.data[k+3])this.dot(x+i,y+j,src.data.subarray(k,k+4));
+  }
+ }
+ outline(c='#21142e'){
+  const copy=this.data.slice();
+  for(let j=0;j<this.h;j++)for(let i=0;i<this.w;i++){
+   const k=(j*this.w+i)*4+3;
+   if(!copy[k]&&((i&&copy[k-4])||(i+1<this.w&&copy[k+4])||copy[k+this.w*4]||copy[k-this.w*4]))this.dot(i,j,c);
+  }
+ }
+}
+const symbols=['shard','gift','gem','gold','coins','key','key_blue','key_green','key_red','leaf','wing','flask','forge','anvil','fire','emerald','helm','home','sword','disc','skull','star','tag','ice','box','pearl','heart','egg','flag','pick','shield','clock','crate','mask','eye','tower','sun','chest'];
+function sprite(name){
+ const a=new Raster(24,24),r=a.r.bind(a),p=a.poly.bind(a),d=a.disc.bind(a),l=a.line.bind(a),s=a.star.bind(a);
+ const W='#fffde2',Y='#ffdf56',O='#ff9924',D='#aa4622',R='#ed2449',B='#82153f',M='#5e245d',K='#271936',A='#90a1bf',L='#dee9fc',T='#3af6ee',C='#159cb7',V='#a456fc',G='#49e285',F='#076962';
+ function jewel(x,y,h,c){
+  p([x,y-h,x+h,y,x,y+h+1,x-h,y],dark(c));p([x,y-h,x+h-1,y,x,y+h-1,x-h,y],c);
+  p([x,y-h,x,y+h-1,x-h,y],light(c));l(x-h+2,y-1,x-1,y-h+2,W);
+ }
+ function coin(x,y,h){
+  for(let j=0;j<h;j++){const t=y-j*3;d(x,t,5,3,D);r(x-5,t-2,11,3,O);r(x-2,t,2,2,Y);r(x+2,t,2,2,D);d(x,t-2,5,2,Y);r(x-3,t-3,7,2,O);r(x-3,t-4,4,1,W);}
+ }
+ if(name.startsWith('key')){
+  const c=({key_blue:'#3bbdff',key_green:'#70e434',key_red:'#fc507b'})[name]||V;
+  l(3,18,13,8,D,4);l(2,17,12,7,O,4);l(2,17,12,7,Y,2);
+  r(3,19,5,3,O);r(7,15,5,3,D);r(8,15,4,2,Y);
+  d(15,9,7,6,D);d(15,8,7,6,O);d(15,7,6,5,Y);jewel(15,8,5,c);s(6,12);
+ }else switch(name){
+ case 'shard':
+  for(const [x,y,h,c] of [[1,10,10,'#6962c8'],[6,2,19,'#aa4bfb'],[14,10,11,'#fa4186']]){
+   p([x,y+h-4,x+2,y+5,x+7,y,x+8,y+8,x+6,y+h-2,x+3,y+h],dark(c,.6));
+   p([x,y+h-4,x+2,y+5,x+7,y,x+5,y+h-5,x+3,y+h-1],light(c,.22));
+   p([x+3,y+h-1,x+7,y+2,x+7,y+7,x+5,y+h-2],c);
+   l(x+2,y+5,x+1,y+h-4,light(c,.75));l(x+2,y+5,x+5,y+2,W);
+   r(x+3,y+5,2,2,light(c,.5));
+  }s(5,5,2);s(19,8,1,W);break;
+ case 'gem':case 'emerald':
+  {const c=name==='gem'?'#12b4fb':'#1bd683';
+  p([2,9,7,4,17,4,22,9,12,21],dark(c,.54));p([2,9,7,4,17,4,21,9,12,19],c);
+  p([2,9,9,9,12,19],light(c));p([12,19,15,9,21,9],dark(c,.25));
+  p([7,4,16,4,20,8,4,8],light(c));p([9,4,15,4,17,8,7,8],light(c,.65));r(4,8,16,1,W);s(8,7,2,W);break;}
+ case 'gift':
+  r(3,9,18,12,B);r(4,9,15,10,R);r(4,11,3,6,'#ff6853');r(10,8,5,13,O);r(10,8,3,12,Y);
+  r(2,7,20,4,B);r(2,7,19,3,'#fe4d36');r(2,7,19,1,'#ff9661');
+  for(const x of [4,13]){r(x,3,7,5,O);r(x+1,2,5,2,Y);r(x+2,4,3,2,D);r(x,3,1,3,W);}
+  r(9,5,6,6,Y);r(10,5,4,2,W);break;
+ case 'gold':case 'coins':coin(7,18,name==='gold'?3:4);coin(15,19,2);s(17,5);break;
+ case 'leaf':
+  l(5,21,12,11,F,2);for(const [x,y] of [[7,7],[16,7],[7,15],[16,15]]){d(x,y,4,4,F);d(x,y-1,4,3,G);r(x-2,y-3,3,2,'#c1ff79');}
+  jewel(12,11,3,O);break;
+ case 'wing':r(3,16,14,4,D);r(5,14,11,4,O);r(8,5,8,12,D);r(8,5,6,10,O);r(7,4,10,3,Y);r(3,16,7,2,Y);
+  for(let i=0;i<3;i++){r(12,8+3*i,10-2*i,3,C);r(12,8+3*i,9-2*i,2,W);}break;
+ case 'flask':
+  d(12,15,9,7,'#625399');d(12,14,8,6,L);r(9,5,6,8,L);r(8,2,8,5,D);r(8,2,7,3,O);r(9,2,4,1,Y);
+  d(12,16,7,4,F);d(12,15,7,3,G);r(5,12,14,2,'#9efe66');r(6,11,2,5,W);r(11,13,2,2,W);s(18,8,1);break;
+ case 'forge':r(2,3,20,18,'#615874');r(3,3,18,3,A);r(4,4,6,1,L);r(5,7,14,4,K);r(5,13,14,7,K);
+  for(let i=0;i<3;i++){r(6+4*i,15-i%2*2,4,5,R);r(6+4*i,17-i%2,3,3,O);r(7+4*i,18,2,2,Y);}break;
+ case 'anvil':
+  p([2,5,22,5,22,10,16,12,15,17,19,17,19,20,5,20,5,17,9,17,9,13,2,10],'#675775');
+  r(2,5,20,3,A);r(2,5,17,1,L);r(9,12,6,2,A);r(5,17,11,1,L);s(18,15,3,G);break;
+ case 'fire':
+  p([2,15,6,8,7,12,12,2,16,12,19,7,22,16,18,21,6,21],R);
+  p([4,16,9,11,10,15,14,7,19,17,16,21,7,21],O);
+  p([8,18,11,14,12,16,14,13,16,19,13,21,9,21],Y);r(11,18,2,2,W);r(4,5,2,2,O);break;
+ case 'helm':d(12,10,9,7,A);r(3,10,18,10,'#565777');r(6,11,12,10,K);r(4,9,16,2,O);r(11,9,2,8,L);r(5,5,8,2,L);r(4,12,1,7,L);r(7,13,2,1,Y);r(15,13,2,1,Y);break;
+ case 'home':case 'tower':r(5,10,14,11,D);r(6,10,10,11,'#ffbf71');r(10,13,5,8,'#803445');r(11,14,3,7,K);r(7,14,2,3,W);
+  p([2,11,12,2,22,11,22,14,12,6,2,14],B);l(2,10,11,2,R,2);l(11,2,20,10,R,2);l(3,10,11,3,'#ff8263');break;
+ case 'sword':
+  l(3,19,9,13,D,3);p([6,14,18,2,22,2,22,6,10,18],F);p([6,14,18,2,21,2,21,5,9,17],T);l(7,13,17,3,W);l(3,11,11,19,D,3);l(3,11,11,19,Y,2);s(17,6,2,W);break;
+ case 'disc':case 'pearl':d(12,12,10,10,K);d(12,11,9,9,name==='disc'?'#5b5375':C);d(12,11,7,7,name==='disc'?'#302442':F);jewel(12,11,5,T);r(11,10,3,3,F);s(18,5,2,W);break;
+ case 'skull':d(12,10,10,9,'#897eaa');d(11,9,9,8,'#fff5e6');r(6,15,12,6,'#cdbfdb');r(5,15,11,5,'#fff5e6');for(const x of [5,14]){r(x,9,5,5,K);r(x+2,11,1,1,R);}r(10,14,3,2,K);r(8,18,1,3,K);r(13,18,1,3,K);break;
+ case 'star':case 'sun':p([12,1,15,8,23,9,17,14,19,22,12,18,5,22,7,14,1,9,9,8],O);
+  p([12,1,15,8,21,9,15,13,17,19,12,16,5,21,7,14,1,9,9,8],Y);r(10,7,2,7,W);r(5,10,4,2,W);break;
+ case 'tag':d(12,13,10,8,D);d(12,11,10,8,Y);r(7,5,8,1,W);r(8,9,2,7,B);r(14,9,2,7,B);r(10,7,4,2,B);r(9,12,6,2,B);break;
+ case 'ice':case 'box':{const c=name==='ice'?C:V;
+  p([2,7,12,2,22,7,22,17,12,22,2,17],c);p([2,7,12,12,12,22,2,17],dark(c,.38));p([2,7,12,2,22,7,12,12],light(c,.5));
+  for(let j=0;j<9;j++)r(3+j*3%17,10+j*5%7,1,2,light(c,.1));s(16,6,2,W);break;}
+ case 'heart':p([2,6,5,4,9,4,12,7,15,4,20,4,22,7,22,12,12,22,2,12],B);p([2,6,5,4,9,4,12,7,15,4,20,4,22,7,20,12,11,19,2,11],R);r(5,6,3,2,W);r(4,8,2,2,'#ff9480');break;
+ case 'egg':d(12,15,9,7,K);d(12,11,7,9,K);p([4,14,9,4,13,2,10,12,11,20,6,19],'#584175');for(let i=0;i<8;i++)r(6+(i*7)%12,8+(i*5)%12,2,2,i%2?V:'#a167ba');s(17,5);break;
+ case 'pick':l(3,18,15,6,D,3);l(3,18,15,6,O,2);p([2,7,7,3,16,3,21,8,21,18,17,13,16,8,10,6],C);p([3,6,7,3,16,3,20,8,20,15,17,8,12,5],T);r(7,3,6,1,W);r(14,4,4,4,O);r(15,4,3,2,Y);s(4,9,1);break;
+ case 'flag':
+   p([3,4,21,4,21,16,12,22,3,16],D);p([3,4,21,4,21,15,12,21,3,15],O);
+   p([4,4,20,4,20,15,12,20,4,15],Y);p([5,4,19,4,19,14,12,19,5,14],B);
+   p([5,4,12,4,12,19,5,14],R);r(6,5,1,8,'#ff705c');r(5,5,14,1,'#9e1851');
+   jewel(12,11,5,'#00bffa');r(10,10,2,2,'#98f8ff');r(2,2,20,3,'#ea8731');r(2,2,20,2,Y);
+   for(const x of [1,20]){r(x,2,3,4,O);r(x,1,3,3,W);r(x+1,3,2,1,Y);}s(17,6,1,W);break;
+ case 'shield':
+  p([2,4,12,2,22,4,21,15,12,22,3,15],D);p([2,4,12,2,22,4,20,14,12,21,4,14],Y);
+  p([4,6,12,4,20,6,19,13,12,19,5,13],B);p([4,6,12,4,12,18,5,13],R);
+  jewel(12,11,5,O);s(7,5,1);break;
+ case 'clock':r(5,3,14,2,Y);r(5,19,14,2,Y);p([6,5,18,5,7,19,17,19],L);p([8,6,16,6,12,11],O);p([7,19,12,14,17,19],O);r(11,10,2,5,Y);break;
+ case 'crate':case 'chest':r(3,6,18,14,D);r(4,6,15,11,O);r(3,10,18,3,B);r(5,6,2,13,Y);r(17,6,2,13,Y);r(9,10,6,6,Y);r(11,11,2,3,K);r(4,5,16,2,Y);r(5,5,9,1,W);break;
+ case 'mask':p([2,2,9,7,15,7,22,2,21,16,12,22,3,16],D);p([2,2,9,7,15,7,22,2,18,14,12,20,6,14],O);p([5,9,12,11,19,9,17,16,12,20,7,16],B);r(7,12,4,2,Y);r(14,12,4,2,Y);jewel(12,8,3,V);break;
+ case 'eye':jewel(12,12,10,V);jewel(12,12,8,C);d(12,12,5,5,G);r(11,7,3,10,K);s(8,9,1,W);break;
+ default:if(name)throw Error('Нет значка '+name);
+ }
+ a.outline();return a;
+}
+function put(a,name,x,y,w){if(name)a.blit(sprite(name),x,y,w,w);}
+
+/* Заставки и фоны. Текст поверх них выводит сам клиент. */
+const INK='#241b2d',snow='#fff9e8',gold='#ffda63';
+function jewelStar(a,x,y){
+ a.disc(x,y,3,3,'#783046');a.disc(x,y,2,2,'#ec8127');a.star(x,y,2,gold);
+}
+function stars(a,n,seed=9,x0=0,y0=0,w=a.w,h=a.h){
+ const rr=rng(seed);
+ for(let i=0;i<n;i++){const x=x0+rr(w),y=y0+rr(h);
+  if(i%13===6)a.star(x,y,1+rr(2),i%2?gold:'#d39afe');
+  else a.dot(x,y,['#fff9df','#8d76a2','#72518a','#664876'][i%4]);
+ }
+}
+function pine(a,x,y,h,c){
+ a.r(x-1,y-h,2,h,c);for(let i=1;i<5;i++){let w=Math.round(h*.041*i),v=y-h+Math.round(h*.165*(i-1));a.poly([x,v,x+w+1,v+h*.38,x-w,v+h*.38],c);}
+}
+function tower(a,x,y,w,h,c,flag=false){
+ const r=a.r.bind(a),t=y-h;
+ r(x,t,w,h,c);r(x-2,t-2,w+4,4,c);
+ for(let i=-2;i<=w;i+=4)r(x+i,t-5,2,4,c);
+ r(x+1,t+3,Math.ceil(w/3),h-3,light(c,.09));r(x-1,t+1,w+2,1,light(c,.23));
+ for(let j=t+6;j<y-3;j+=8){r(x+2,j,1,4,'#ffad36');r(x+w-3,j,1,3,j%2?'#f46437':'#ffe281');}
+ if(flag){r(x+3,t-15,1,14,c);r(x+4,t-15,12,5,'#f74956');r(x+14,t-13,6,4,'#aa1647');r(x+4,t-15,9,1,'#ff9781');}
+}
+function landscape(w,h,kind){
+ const a=new Raster(w,h),r=a.r.bind(a),rr=rng(143+w+h);
+ const sky={
+  daily:['#354b98','#77c9ef','#ffbf81','#d37364','#7b4961','#393155','#18344a'],
+  pass:['#172749','#604c87','#ffab76','#cb637c','#693967','#422751','#1e1933'],
+  clan:['#2e255e','#744576','#e96c67','#b94551','#61345b','#372144','#211731'],
+  shop:['#241c56','#6537a9','#f9848b','#e46176','#733e74','#4e2656','#201934'],
+  crate:['#245696','#76d6ed','#fff7a4','#5eab9c','#328780','#1b5357','#123440'],
+  mask:['#381b55','#b54184','#ff9b7b','#bc4078','#702756','#421933','#311833'],
+  eye:['#1b134a','#5d2993','#d086d4','#8a4bac','#632e7a','#30175a','#210c32'],
+  tower:['#96214c','#f97365','#fbb773','#b5455d','#89365c','#53204a','#24102f'],
+  sun:['#561338','#ad2539','#fe9a23','#c83722','#952323','#661328','#460e27'],
+  chest:['#062d42','#117478','#83d394','#489479','#11655c','#124e4e','#082336']
+ }[kind];
+ const small=w<180,xsun=small?Math.round(w*.32):w-73,ysun=Math.round(h*.39);
+ for(let y=0;y<h;y++){let t=2*Math.floor(y/3)*3/h;r(0,y,w,1,mix(sky[0],sky[1],t));if(t>.62)r(0,y,w,1,mix(sky[1],sky[2],(t-.62)*2.9));}
+ for(let i=0;i<w*.22;i++){
+  const x=rr(w),y=rr(Math.floor(h*.58));if(i%3===0)a.dot(x,y,'#feeac7');
+  else {const c=light(sky[1],rr(45)/100);r(x,y,rr(18)+3,1,c);if(i%4===3)r(x+3,y-1,rr(7)+3,1,c);}
+ }
+ if(kind!=='eye'&&kind!=='chest'){
+  const radius=Math.floor(h*.245);
+  a.disc(xsun,ysun,radius+2,radius+2,mix(sky[2],gold,.55));a.disc(xsun,ysun,radius,radius,'#fff0a6');
+  a.disc(xsun,ysun-1,radius-2,radius-2,'#fff5bc');
+  for(let i=0;i<4;i++)r(xsun-radius-rr(15),ysun+4+i*3,radius+rr(18),1,light(sky[2],.45));
+ }
+ for(let k=0;k<3;k++){
+   let y=h*.56;const c=sky[3+k];
+   for(let x=0;x<w;x++){
+    y=Math.max(-4,Math.min(4,(y>8?0:y)+rr(3)-1));
+    const j=Math.round(h*(.54+.13*k+.14*Math.sin((x+k*17)*.095)+.05*Math.cos(x*.23))+y);
+    r(x,j,1,h-j,c);
+    if((x+k*8)%9===0)pine(a,x,j+6,4+rr(9),c);
+   }
+ }
+ if(kind==='daily'){
+   const x=w-58,y=h-15;
+   r(x-23,y+3,60,7,'#6b5239');r(x-23,y+2,60,2,'#f2c751');r(x-23,y+4,60,2,'#909940');
+   a.poly([x+5,y,x+12,y,x-1,h,x-22,h],'#ef9851');
+   r(x,y-12,28,15,'#984833');r(x+1,y-12,12,15,'#ca6533');r(x+4,y-7,6,10,'#512439');r(x+7,y-3,1,1,gold);
+   r(x+19,y-23,4,7,'#753646');r(x+20,y-25,3,1,'#e7b7a0');r(x+22,y-28,6,2,'#fdd7a5');
+   for(let i=0;i<6;i++)r(x+13+i*2,y-7,1,6,'#652637');
+   for(const dx of [15,21]){r(x+dx,y-7,5,6,'#ffc242');r(x+dx+1,y-6,3,4,'#fff9af');}
+   for(let i=0;i<10;i++){r(x+6-i,y-21+i,14+i*2,2,i%3?'#d42a34':'#8d2538');r(x+5-i,y-21+i,3,2,'#ffd066');}
+   for(const j of [4,10,21,73,83,106])pine(a,w-j,h,20+rr(37),'#142942');
+ }else if(['pass','clan','shop','tower'].includes(kind)){
+   const x=small?61:w-44,y=h, z=Math.round(h*(kind==='pass'?.42:.49));
+   r(x-21,y-z+7,55,z,sky[6]);tower(a,x-24,y,13,z-2,sky[6]);tower(a,x-3,y,14,z+4,sky[6],true);tower(a,x+20,y,11,z-1,sky[6]);
+   if(kind==='pass'){
+    for(let j=0;j<4;j++){
+     const q=x-11+j*8;r(q,y-z+7,4,4,sky[6]);r(q+1,y-z+12,1,3,'#ffb557');
+    }
+    for(const [dx,dy] of [[-50,17],[-58,19],[-65,15]]){a.dot(x+dx,dy,'#432442');r(x+dx-1,dy-1,1,1,'#432442');r(x+dx+1,dy-1,1,1,'#432442');}
+   }
+   for(let j=1;j<=w;j+=4)if(j<10||j>75)pine(a,w-j,h,4+rr(14),sky[6]);
+ }else if(kind==='eye'||kind==='sun'){
+   for(const j of [9,28,86,108]){const y=4+rr(13);r(j,y,6,h-y,sky[6]);r(j-2,y-1,10,3,sky[5]);a.star(j+3,y-3,2,kind==='sun'?gold:'#fa98fc');}
+ }else for(let j=0;j<w;j+=8)pine(a,j,h,5+rr(17),sky[6]);
+ return a;
+}
+function tunnel(w,h){
+ const a=new Raster(w,h,'#131122'),r=a.r.bind(a),rr=rng(508);
+ for(let y=0;y<h;y+=14)for(let x=-(y%4)*4;x<w;x+=18){
+   const c=mix('#242038','#4f4253',rr(90)/100);r(x,y,17,13,c);r(x+1,y,12,1,light(c,.12));r(x,y+10,17,3,dark(c,.17));r(x+5,y+5,4,2,dark(c,.2));
+   if(rr(7)===2)for(let i=0;i<5;i++)r(x+2+rr(12),y+1+rr(10),2,2,i%2?'#116d85':'#4de8e0');
+ }
+ const x=w-86;r(x,16,57,h,'#171121');r(x+8,28,40,h,'#2d1c28');r(x+13,34,30,h,'#160e24');
+ for(let j=0;j<3;j++){
+  const dx=x+6*j-2,y=10+9*j,c=['#97502c','#613020','#482633'][j];
+  for(const t of [dx,dx+52-12*j]){r(t,y,7,h-y,c);r(t+1,y,2,h-y,light(c,.16));r(t,y+12,7,2,dark(c));}
+  r(dx-4,y,67-j*12,6,c);r(dx-4,y,64-j*12,1,light(c,.37));r(dx+8,y+3,14,1,dark(c));
+ }
+ for(let i=1;i<6;i++){const y=h-20+i*4;r(x+22-i*5,y,10+i*10,2,'#88543a');}
+ for(const i of [-1,1]){a.line(x+27+i*5,h-21,x+27+i*27,h-1,'#a89186',2);}
+ for(const [t,v] of [[x+8,22],[x+45,14]]){
+  r(t+3,v-5,1,5,'#422335');r(t,v,7,9,'#ad4324');r(t+1,v+1,5,6,'#ffb532');r(t+2,v+1,3,5,'#fff88c');a.star(t+3,v+3,1,snow);
+ }
+ r(w-39,h-25,30,14,'#726279');r(w-37,h-23,25,9,'#443954');
+ for(const j of [16,32])a.disc(w-j,h-9,4,4,'#241d30');
+ for(let i=0;i<12;i++){const t=w-38+rr(26),v=h-28-rr(7);a.disc(t,v,4,4,'#019199');r(t-2,v-2,4,3,'#48f4e8');}
+ r(w-42,h-27,35,3,'#c5b1a1');return a;
+}
+const bands={pass:59,mine:70,daily:70,clan:70,vote:38,style:38,shop:41};
+const titleBox=[32,2,336,27,'c','w',1.29];
+const bodyBox={pass:[69,41,223,19,'l','w',1.07],mine:[74,45,202,38,'l','w',1.03],daily:[75,44,159,48,'l','w',1.21],clan:[74,43,216,56,'l','w',1],vote:[35,40,344,32,'l','w',.97],style:[48,39,269,33,'l','w',1],shop:[49,39,223,36,'l','w',1]};
+const eventBox=[1,31,120,14,'c','w',.93];
+function backdrop(id,t){
+ const k=Object.hasOwn(bands,group(id))?group(id):'style',a=new Raster(400,238),r=a.r.bind(a),c=t.color,b=t.paper;
+ const rr=rng(292);
+ r(3,2,394,236,INK);r(0,4,400,230,INK);r(2,24,396,209,dark(b,.48));r(4,30,392,205,dark(b,.48));r(2,29,396,202,dark(b,.21));
+ r(2,30,393,199,light(b,.83));r(5,31,389,197,b);
+ for(const x of [8,389])r(x,225,3,3,dark(b,.38));
+ r(2,4,396,25,c);r(4,1,392,3,light(c,.41));r(2,3,2,23,light(c,.25));r(396,3,2,23,dark(c,.2));r(2,27,396,2,light(c,.18));
+ r(2,29,396,3,dark(c,.54));r(0,32,400,1,INK);
+ for(let i=0;i<68;i++)r(6+rr(380),5+rr(19),rr(6)+1,rr(4)+1,i%3?dark(c,.054):light(c,.07));
+ for(const dx of [46,353]){
+   jewelStar(a,dx,15);for(let j=0;j<3;j++)r(dx<200?dx+6+j*7:dx-11-j*7,15,5-j,1,light(c,.5-j*.12));
+ }
+ const w=374,h=bands[k];r(11,36,378,h+4,light(b,.9));r(11,36,377,h+3,dark(b,.7));r(12,37,375,h+1,INK);
+ let art;
+ if(k==='mine')art=tunnel(w,h);
+ else if(['vote','style'].includes(k)){
+  art=new Raster(w,h,t.night);stars(art,76,43);
+  if(k==='style'){for(let i=0;i<6;i++)art.r(w-9-i*10,6+i*5,10,32,mix('#b165d8',t.night,(i+1)/7));art.star(w-16,11,3,snow);art.star(w-37,23,2,gold);}
+ }else art=landscape(w,h,k);
+ if(!['vote','style'].includes(k)){
+  const floor=k==='mine'?.71:k==='daily'?.43:.96;
+  for(let y=0;y<h;y++)for(let x=0;x<303;x++){
+    const i=(y*w+x)*4,alpha=Math.min(.955,Math.max(0,(303-x)/54),Math.min(.955,floor+x/78)),nc=rgb(t.night);
+    for(let j=0;j<3;j++)art.data[i+j]=nc[j]*alpha+(1-alpha)*art.data[i+j];
+  }
+  stars(art,24,72,3,3,47,h-6);art.star(48,8,2);art.star(6,h-12,1);art.star(263,6,2);
+ }
+ a.blit(art,13,38);
+ const [name,x,y,size]={pass:['flag',18,45,43],mine:['pick',19,45,54],daily:['gift',20,48,49],clan:['shield',18,47,50],vote:['clock',15,43,17],style:['star',18,43,24],shop:['shard',18,42,29]}[k];put(a,name,x,y,size);
+ if(k==='pass'){
+  a.star(62,88,2,'#ffcf52');a.star(269,58,1,snow);a.star(258,66,2,gold);
+ }
+ if(k==='mine'){
+  r(11,116,378,91,dark(b,.69));r(12,117,376,89,'#5b4c60');
+  for(let j=0;j<2;j++)for(let i=0;i<7;i++){
+    const x=55+i*47,y=134+44*j;r(x,y,10,9,INK);r(x,y+1,10,7,'#967459');
+    const dx=j?1:-1;for(let z=-2;z<=2;z++)r(x+4+dx*(Math.abs(z)-1),y+z+4,2,1,gold);
+  }r(363,159,3,5,gold);
+ }
+ if(k==='pass'||k==='clan'){const y=k==='pass'?192:187;r(12,y,376,1,dark(b,.28));r(12,y+1,376,1,snow);}
+ if(k==='daily')for(const x of [15,321]){r(x,205,64,1,dark(b,.3));r(x,206,64,1,snow);jewelStar(a,x+32,205);}
+ return a;
+}
+
+function frame(a,x,y,w,h,c,edge=light(c,.67),bottom=dark(c,.44),depth=3){
+ const r=a.r.bind(a);
+ r(x+1,y,w-2,h,INK);r(x,y+1,w,h-2,INK);r(x+1,y+1,w-2,h-2,bottom);
+ r(x+1,y+1,w-2,h-depth-1,edge);r(x+2,y+2,w-4,h-depth-3,c);
+ r(x+2,y+h-depth-1,w-4,1,dark(c,.14));r(x+2,y+2,Math.min(14,w-4),1,light(c,.36));
+}
+function tick(a,x,y,c){
+ a.line(x,y+4,x+3,y+7,c,2);a.line(x+3,y+7,x+10,y,c,2);
+}
+function badge(a,x,y,style,inset=true){
+ const r=a.r.bind(a),t=style==='taken',s=style==='ready',n=style==='next';
+ const c=t?'#259764':s?'#eda82a':n?'#bc2547':'#5c5269';
+ if(inset){r(x-1,y+1,12,10,INK);r(x,y,10,12,INK);r(x,y+1,10,10,c);}
+ if(t){const ink=inset?snow:'#88ffe2';for(let j=0;j<3;j++)r(x+1+j,y+5+j,2,2,ink);for(let j=0;j<5;j++)r(x+3+j,y+7-j,2,2,ink);}
+ else if(s){r(x+4,y+2,2,5,INK);r(x+4,y+8,2,2,INK);}
+ else if(n){r(x+2,y+1,1,9,snow);r(x+3,y+1,6,4,gold);r(x+3,y+1,6,1,snow);r(x+3,y+4,6,1,'#ff913b');}
+ else{const v=inset?'#e5dcd6':'#887f8f';r(x+1,y+5,8,5,v);r(x+2,y+2,1,4,v);r(x+3,y+1,4,1,v);r(x+7,y+2,1,4,v);r(x+4,y+6,2,2,INK);}
+}
+function arrow(a,x,y,way,stem,c){
+ for(let i=-4;i<=4;i++)a.r(x+way*(2-Math.abs(i)),y+i,3,2,c);
+ if(stem)a.r(x+2,y,8,2,c);
+}
+function card(model,id,i,alt=false){
+ const {art,layout,theme:t}=model,k=group(id),def=art[id][i],ic=def.icon,style=alt?def.alt:def.style;
+ const [, ,w,h]=layout[id][i].rect,a=new Raster(w,h),r=a.r.bind(a),b=t.paper;
+ if(['plain','flat','primary','success','nav'].includes(style)){
+  const c={plain:b,primary:t.color,success:'#12815d',nav:'#453e51'}[style];
+  if(c)frame(a,0,0,w,h,c,light(c,style==='nav'?.39:.58),dark(c,.43),style==='flat'?1:4);
+  if(ic==='back')arrow(a,8,8,-1,true,snow);
+  else if(ic==='left'||ic==='right')arrow(a,12,9,ic==='left'?-1:1,false,INK);
+  else if(ic)put(a,ic,6,Math.max(1,Math.floor((h-20)/2)),18);return a;
+ }
+ if(k==='pass'||k==='mine'||k==='daily'){
+   if(k==='daily'){
+     r(0,0,w,h,snow);r(0,0,w-1,h-1,dark(b,.48));r(1,1,w-2,h-2,i===6?'#fff0c8':light(b,.61));
+   }
+   const x=k==='daily'?7:0,y=k==='daily'?2:0,ww=k==='daily'?37:w,hh=k==='daily'?36:h;
+   const [base,edge]=({taken:['#214b49','#76dfbc'],ready:[k==='pass'?'#693846':'#89462e','#ffdc77'],next:['#981f3d','#ff7780'],locked:['#494056','#a8a1b4']})[style];
+   frame(a,x,y,ww,hh,base,edge,style==='ready'?'#693021':dark(base,.48),4);
+   r(x+3,y+2,12,1,light(edge,.42));r(x+ww-2,y+4,1,hh-10,edge);
+   if(k==='pass'){
+     r(4,4,25,30,dark(base,.35));r(29,4,1,30,light(base,.09));r(4,4,1,30,light(base,.08));r(5,4,24,1,dark(base,.28));
+     for(let j=0;j<3;j++)r(6+j*3,31-j*2,4,1,mix(base,edge,.14));
+     put(a,ic,6,8,21);
+     if(style==='ready'){a.star(6,8,1);a.star(w-7,7,2);a.star(26,31,2);}
+     else badge(a,w-12,1,style,false);
+   }else{
+     put(a,ic,x+7,y+5,23);badge(a,x+ww-12,y+hh-13,style);
+     if(k==='mine'){r(0,0,12,10,INK);r(1,1,10,8,'#393049');}
+     if(style==='ready'){a.star(x+5,y+10,2);a.star(x+ww-7,y+5,1);}
+   }
+ }else if(k==='clan'){
+    frame(a,0,0,w,h,b);r(4,4,w-8,35,snow);r(4,4,w-8,34,'#514358');
+    const rr=rng(102+i);
+    for(let j=0;j<22;j++)r(6+rr(w-19),6+rr(28),1+rr(8),2,'#5b4d62');
+    a.star(16,12);a.star(w-15,27);a.star(24,32,1,snow);put(a,ic,29,5,32);
+ }else if(k==='style'){
+    const on=style==='on',c=on?'#b0e7a4':light(b,.35);
+    frame(a,0,0,w,h,c,light(c,.7),on?'#48775c':dark(b,.37),4);
+    r(28,4,1,17,dark(c,.18));r(29,4,1,17,light(c,.5));put(a,ic,4,2,21);
+    r(w-22,8,17,9,on?'#19674c':'#817789');
+    r(w-21,9,15,7,on?'#26925d':'#675e72');const knob=on?w-13:w-21;
+    r(knob,9,7,7,on?'#f1ffda':'#e7e0da');r(knob,15,7,1,on?'#85cf93':'#b1a2ac');
+ }else if(k==='shop'){
+    if(style==='special'){
+       frame(a,0,0,w,h,'#39234b','#e199ff','#291739',4);stars(a,88,99,3,3,w-6,h-9);
+       put(a,ic,111,1,33);a.star(141,7,2);badge(a,w-20,11,'locked',false);
+    }else{
+       const ok=style==='afford';frame(a,0,0,w,h,b);r(4,3,27,25,snow);r(4,3,26,24,ok?'#2b5253':'#49334c');put(a,ic,5,3,24);
+       if(ok){r(w-20,7,16,15,'#c2deba');tick(a,w-17,10,'#1c8058');}else badge(a,w-17,9,'locked',false);
+    }
+ }else if(k==='vote'){
+    const on=style==='voted';r(0,0,w,46,INK);r(1,1,w-2,44,'#1c152c');
+    a.blit(landscape(w-2,30,['crate','mask','eye','tower','sun','chest'][i]),1,1);
+    if(i!==3)put(a,ic,46,1,29);
+    if(i===0){for(const [j,c] of [[40,'#fe3956'],[49,snow],[58,'#ef3352'],[67,snow],[76,'#e4323b']]){a.line(j,9,60,22,INK);a.disc(j,7,5,5,c);a.r(j-1,3,3,2,light(c,.4));}}
+    frame(a,0,47,w,22,on?'#93dca7':b,on?'#d7ffd3':snow,on?'#21564c':dark(b),4);
+    if(on)tick(a,5,53,'#156747');
+ }
+ return a;
+}
+function closeArt(){
+ const a=new Raster(22,21);frame(a,0,0,22,21,'#43374f','#96869a','#2c2437',4);a.line(6,5,13,12,snow,3);a.line(6,12,13,5,snow,3);return a;
+}
+function logo(){
+ const a=new Raster(64,64,'#1d1528');
+ for(let y=0;y<64;y++)a.r(0,y,64,1,mix('#311d43','#860e3a',y/63));
+ stars(a,44,78);put(a,'flag',5,4,54);a.star(11,15,3,gold);a.star(50,44,3,gold);return a;
+}
+
+/* Пиксельный шрифт только для превью. В паре шестнадцатеричных цифр
+   хранится один ряд. Младший бит справа. Ряды 8 и 9 — выносные элементы. */
+const drawText=(()=>{
+ const rows={
+  'АA':'0e11111f111111', Б:'1f10101e11111e', 'ВB':'1e11111e11111e', Г:'1f101010101010',
+  Д:'1e12121212223f21', 'ЕE':'1f10101e10101f', Ё:'0a001f101e101f', Ж:'49492a1c2a4949',
+  З:'1e01010e01011e', И:'11111315191111', Й:'0a041113151911', 'КK':'11121418141211',
+  Л:'0f090909090911', 'МM':'111b1515111111', 'НH':'1111111f111111', 'ОO':'0e11111111110e',
+  П:'1f111111111111', 'РP':'1e11111e101010', 'СC':'0f10101010100f', 'ТT':'1f040404040404',
+  У:'1111110f01010e', Ф:'083e4949493e08', 'ХX':'11110a040a1111', Ц:'2222222222223f01',
+  Ч:'1111110f010101', Ш:'4949494949497f', Щ:'5454545454547f01', Ъ:'3810101e11111e',
+  Ы:'21212139252539', Ь:'1010101e11111e', Э:'1e01010f01011e', Ю:'4e51517151514e', Я:'0f11110f050911',
+  'аa':'00001e010f110f', б:'030c101e11110e', в:'00000e090e090e', г:'00000f08080808',
+  д:'00001e1212223f21', 'еe':'00000e111f100f', ё:'0a000e111f100f', ж:'000015150e1515',
+  з:'00000e0106010e', и:'00001113151911', й:'0a041113151911', к:'0000090a0c0a09',
+  л:'00000705050509', м:'0000111b151111', н:'000009090f0909', 'оo':'00000e1111110e',
+  п:'00000f09090909', 'рp':'00001e1111111e1010', 'сc':'00000708080807', т:'00001f04040404',
+  'уy':'0000111111110f010e', ф:'08083e4949493e0808', 'хx':'0000110a040a11', ц:'0000121212121f01',
+  ч:'00000909070101', ш:'0000151515151f', щ:'00002a2a2a2a3f01', ъ:'000018080e090e',
+  ы:'000011111d151d', ь:'000008080e090e', э:'00000e0107010e', ю:'00002629392926', я:'00000709070509',
+  D:'1e11111111111e', F:'1f10101e101010', G:'0f10101711110f', I:'07020202020207',
+  J:'0701010101110e', L:'1010101010101f', N:'11111915131111', Q:'0e11111115120d',
+  R:'1e11111e141211', S:'0f10100e01011e', U:'1111111111110e', V:'111111110a0a04',
+  W:'41414149492a14', Y:'11110a04040404', Z:'1f01020408101f',
+  b:'10101e1111111e', d:'01010f1111110f', f:'0304040e040404', g:'00000f1111110f010e',
+  h:'08080e09090909', i:'01000101010101', j:'010001010101010106', k:'0808090a0c0a09',
+  l:'02020202020201', m:'00001a15151515', n:'00000e09090909', q:'00000f1111110f0101',
+  r:'00000b0c080808', s:'0000070806010e', t:'00040e04040403', u:'00000909090907',
+  v:'00001111110a04', w:'0000111515150a', z:'00000f0102040f',
+  '0':'0e11131519110e', '1':'040c040404040e', '2':'0e11010204081f', '3':'1e01010e01011e',
+  '4':'02060a121f0202', '5':'1f10101e01011e', '6':'0708101e11110e', '7':'1f010204080808',
+  '8':'0e11110e11110e', '9':'0e11110f01021c',
+  '?':'0e110102040004', '!':'01010101010001', '.':'00000000000001', ',':'0000000000010102',
+  ':':'00000100000100', ';':'0000010000010102', '…':'00000000000015',
+  '/':'01010204081010', '\\':'10100804020101', '+':'0004041f040400', '-−':'0000000f000000',
+  '–':'0000001f000000', '—':'0000007f000000', '=':'00001f001f0000', '×':'00110a040a1100',
+  '%':'19190204081313', '•':'00000207020000', '·':'00000001000000', '*':'0000150e150000',
+  '«':'0000050a140a05', '»':'0000140a050a14', '<':'00010204020100', '>':'00040201020400',
+  '(':'01020202020201', ')':'02010101010102', '[':'03020202020203', ']':'03010101010103',
+  '№':'222a2a32222722', '#':'0a0a1f0a1f0a0a', '_':'0000000000001f', '|':'01010101010101',
+  "'’":'01010000000000', '"“”„':'05050000000000', '&':'0c12120c15120d'
+ };
+ const glyphs=new Map();
+ for(const [chars,code] of Object.entries(rows)){
+  const bits=code.match(/../g).map(n=>parseInt(n,16)),w=32-Math.clz32(Math.max(...bits));
+  const points=[];
+  bits.forEach((bits,y)=>{for(let x=0;x<w;x++)if(bits&(1<<(w-x-1)))points.push([x,y]);});
+  // В крупном начертании расширяем самый свободный столбец каждой буквы.
+  // Так вертикальные штрихи сохраняют толщину при любом положении слова.
+  const cost=Array.from({length:w},(_,i)=>points.filter(([u])=>u===i).length+Math.abs((w-1)/2-i)*.1);
+  const pivot=cost.indexOf(Math.min(...cost));
+  for(const ch of chars)glyphs.set(ch,{w,points,h:bits.length,pivot,extra:w>=4?1:0});
+ }
+ for(const ch of [' ','\u00a0','\u202f'])glyphs.set(ch,{w:3,h:7,points:[],extra:2});
+ return function drawText(a,text,[x,y,w,h,align='c',color='d',scale=1]){
+  if(!text||w<1||h<1)return;
+  const lines=String(text).replace(/\r/g,'').split('\n').map(line=>{
+   const letters=Array.from(line,ch=>glyphs.get(ch)||glyphs.get('?'));
+   return {letters,width:letters.reduce((n,g)=>n+g.w+1,-1)};
+  });
+  const shadow=color==='w'?1:0;
+  const height=(lines.length-1)*10+Math.max(7,...lines[lines.length-1].letters.map(g=>g.h));
+  // Избегаем выпадения штрихов на масштабе, близком к единице.
+  const size=scale>=.84&&scale<=1.09?1:scale>1.09&&scale<1.5?1.25:scale;
+  const sy=Math.min(size,(h-shadow)/height);
+  const y0=Math.round(y+(h-height*sy-shadow)/2);
+  const paint=(offset,ink)=>{
+   for(let i=0;i<lines.length;i++){
+    const line=lines[i],sx=Math.min(sy,(w-shadow)/Math.max(1,line.width));
+    const expanded=line.letters.reduce((n,g)=>n+g.extra,line.width);
+    const wide=sy===1.25&&expanded<=w-shadow;
+    const span=wide?expanded:line.width*sx;
+    const x0=Math.round(x+(align==='l'?0:(w-span-shadow)/2));
+    let pen=0;
+    for(const g of line.letters){
+     const px=t=>wide?pen+t+(t>g.pivot?g.extra:0):Math.round((pen+t)*sx);
+     for(const [u,v] of g.points){
+      const left=px(u),top=Math.round((10*i+v)*sy);
+      const xx=x0+left+offset,yy=y0+top+offset;
+      a.r(xx,yy,Math.min(x+w-xx,Math.max(1,px(u+1)-left)),
+         Math.min(y+h-yy,Math.max(1,Math.round((10*i+v+1)*sy)-top)),ink);
+     }
+     pen+=g.w+1+(wide?g.extra:0);
+    }
+   }
+  };
+  if(shadow)paint(1,'#3c2844');
+  paint(0,shadow?'#fffcf3':'#271a2b');
+ };
+})();
+
+/* Упаковка без внешних модулей. ZIP Store, PNG RGBA. */
+const enc=str=>new TextEncoder().encode(str);
+function joinBytes(...blocks){
+ const a=new Uint8Array(blocks.reduce((n,b)=>n+b.length,0));let i=0;
+ for(const b of blocks){a.set(b,i);i+=b.length;}return a;
+}
+const crcs=Array.from({length:256},(_,v)=>{for(let i=0;i<8;i++)v=v&1?0xedb88320^(v>>>1):v>>>1;return v;});
+function crc(a){let x=-1;for(const v of a)x=crcs[(x^v)&255]^(x>>>8);return (x^-1)>>>0;}
+const le=(n,t=4)=>Uint8Array.from({length:t},(_,i)=>n>>>(8*i)&255);
+function png(a){
+ if(typeof document!=='undefined'){
+  const c=document.createElement('canvas');c.width=a.w;c.height=a.h;
+  c.getContext('2d').putImageData(new ImageData(a.data,a.w,a.h),0,0);
+  return Uint8Array.from(atob(c.toDataURL().split(',')[1]),v=>v.charCodeAt(0));
+ }
+ const be=n=>le(n).reverse();
+ const chunk=(k,b)=>{const data=joinBytes(enc(k),b);return joinBytes(be(b.length),data,be(crc(data)));};
+ const pixels=new Uint8Array((a.w*4+1)*a.h);
+ for(let i=0;i<a.h;i++)pixels.set(a.data.subarray(i*a.w*4,(i+1)*a.w*4),i*(a.w*4+1)+1);
+ return joinBytes(Uint8Array.of(137,80,78,71,13,10,26,10),chunk('IHDR',joinBytes(be(a.w),be(a.h),[8,6,0,0,0])),
+   chunk('IDAT',require('node:zlib').deflateSync(pixels,{level:9})),chunk('IEND',[]));
+}
+function zip(contents){
+ const parts=[],table=[];let offset=0;
+ for(const [path,v] of Object.entries(contents)){
+   const name=enc(path),buf=typeof v==='string'?enc(v):v;
+   const header=joinBytes([20,0,0,8,0,0,0,0,33,92],le(crc(buf)),le(buf.length),le(buf.length),le(name.length,2),[0,0]);
+   const file=joinBytes([80,75,3,4],header,name,buf);
+   parts.push(file);table.push(joinBytes([80,75,1,2,20,0],header,new Uint8Array(10),le(offset),name));offset+=file.length;
+ }
+ const count=le(table.length,2),toc=joinBytes(...table);
+ return joinBytes(...parts,toc,[80,75,5,6,0,0,0,0],count,count,le(toc.length),le(offset),[0,0]);
+}
+
+/* R7 v2. Все варианты текстур собираются один раз. В игру отправляется выбранный сервером путь. */
+const rewards=['balance','gems','keys','coins'];
+const steps={pass:18,mine:20};
+function barSize(p,k){
+ const [amount,goal]=k==='pass'?[p.xp,p.goal]:[p.mineXp,p.mineGoal];
+ return Math.min(steps[k],Math.max(0,Math.round(steps[k]*amount/goal)));
+}
+function meter(t,k,value){
+ const n=steps[k],a=new Raster(n*10+1,9,'#624762');
+ a.r(1,1,n*10,7,'#180f23');
+ for(let i=0;i<n;i++){
+  const v=i<value?(k==='pass'?t.accent:'#68df60'):'#483955';
+  a.r(2+10*i,2,9,5,v);if(i<value)a.r(2+10*i,5,9,2,k==='pass'?'#fb952c':'#31b553');a.r(2+10*i,2,9,1,light(v,.45));a.r(2+10*i,6,9,1,dark(v,.29));
+ }
+ if(k==='pass'){const panel=new Raster(212,29);panel.blit(a,0,0);return panel;}
+ return a;
+}
+function variant(m,id,i,style,icon=m.art[id][i].icon){
+ const list=m.art[id].slice();list[i]={style,icon};
+ return card({...m,art:{[id]:list}},id,i);
+}
+function* liveArt(m){
+ const base='textures/r7/live/';
+ for(const k of ['mine','pass'])for(let j=0;j<=steps[k];j++)
+  yield [base+k+'/p'+j,meter(m.theme,k,j)];
+ for(const icon of symbols)for(const style of ['taken','ready','next','locked'])
+  yield [base+'pass/'+icon+'_'+style,variant(m,'pass',0,style,icon)];
+ for(let i=0;i<7;i++)for(const style of ['taken','ready','locked'])
+  yield [base+'daily/'+(i+1)+'_'+style,variant(m,'daily',i,style)];
+ for(let i=0;i<6;i++)for(const style of ['afford','costly'])
+  yield [base+'shop/'+i+'_'+style,variant(m,'shop',i,style)];
+}
+function firstProfile(m){
+ return {...m.data.home.live,player:'Alex',day:1,gems:0,coins:0,keys:0,claims:new Set(),daily:false,inventory:{}};
+}
+function formatR7(text,p,b={}){
+ return text.replace(/\{([A-Za-z]+)\}/g,(match,key)=>{
+   if(key==='remaining')return String(Math.max(0,p.goal-p.xp));
+   if(key==='available')return String(Math.max(0,p.level-p.claimedThrough-p.claims.size));
+   if(!['player','balance','keys','gems','coins','xp','goal','mineXp','mineGoal','day','level','tier','amount','cost'].includes(key))return match;
+   const source=['amount','tier','cost'].includes(key)?b:p;
+   return Object.hasOwn(source,key)&&['string','number'].includes(typeof source[key])?source[key]:match;
+ });
+}
+function statusFor(b,p){
+ if(b.tier)return b.tier<=p.claimedThrough||p.claims.has(b.tier)?'taken':b.tier<=p.level?'ready':b.tier===p.level+1?'next':'locked';
+ if(b.day)return b.day<p.day||b.day===p.day&&p.daily?'taken':b.day===p.day?'ready':'locked';
+ if(b.sku)return p.balance>=b.cost?'afford':'costly';
+}
+function sampleCard(m,id,i,p,on){
+ const b=m.data[id].buttons[i],status=statusFor(b,p);
+ if(b.meter)return meter(m.theme,b.meter,barSize(p,b.meter));
+ if(status&&!(id==='shop'&&i===6))return variant(m,id,i,status,b.icon);
+ return card(m,id,i,on&&!!b.altImage);
+}
+function validateLive(m){
+ const p=m.data.home.live;
+ const valid=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+ const req=(ok,msg)=>{if(!ok)throw Error('R7 • '+msg);};
+ req(p?.version===2&&JSON.stringify(p.icons)===JSON.stringify(symbols),'Нужен каталог R7 v2 с полным массивом icons');
+ req(valid(p.level,1,50)&&valid(p.claimedThrough,0,p.level),'Проверьте уровень и уже полученные награды');
+ req(valid(p.balance,0,1e9)&&valid(p.goal,1,1e6)&&valid(p.mineGoal,1,1e6)&&valid(p.xp,0,p.goal)&&valid(p.mineXp,0,p.mineGoal),'Проверьте валюту и границы опыта');
+ const sku=new Set();
+ for(const [id,f] of Object.entries(m.data)){
+  const page=['pass1','pass','pass3','pass4','pass5'].indexOf(id);
+  const check=(s,b)=>{if(typeof s==='string')req(!/\{[^{}]+\}/.test(formatR7(s,firstProfile(m),b)),id+' • неизвестная переменная в '+s);};
+  check(f.body);check(f.title);
+  f.buttons.forEach((b,i)=>{
+   const at=id+' / '+i;
+   check(b.text,b);check(b.altText,b);
+   if(page>=0&&i<10)req(b.tier===page*10+i+1&&symbols.includes(b.icon),at+' • уровень или значок');
+   else req(b.tier===undefined,at+' • лишний tier');
+   if(id==='daily'&&i<7)req(b.day===i+1,at+' • неверный день');
+   else req(b.day===undefined,at+' • лишний day');
+   if(b.tier||b.day)req(valid(b.amount,1,1e6)&&rewards.includes(b.reward),at+' • награда');
+   if(id==='shop'&&i<7){
+    req(valid(b.cost,1,1e6)&&/^[a-z][a-z0-9_]{0,30}$/.test(b.sku)&&typeof b.sku==='string'&&!sku.has(b.sku),at+' • цена или код товара');
+    sku.add(b.sku);
+   }else req(b.sku===undefined,at+' • лишний sku');
+   req(b.meter===(page>=0&&i===16?'pass':id==='mine'&&i===17?'mine':undefined),at+' • шкала');
+  });
+ }
+}
+
+
+/* Декларативный формат. Компоновка приходит из доверенного шаблона или из проверенных прямоугольников. */
+function screenIds(m){return [...ids,...(m.extra||[]).map(s=>s.id)];}
+const expect=(condition,msg)=>{if(!condition)throw Error(msg);};
+function addScreens(m,list=[]){
+ expect(Array.isArray(list)&&list.length<=12,'Допустимо до 12 дополнительных экранов');
+ m.extra=list;
+ for(const s of list){
+  const id=s.id;
+  expect(typeof id==='string'&&/^[a-z][a-z0-9]{1,19}$/.test(id)&&!id.startsWith('pass')&&!(id in m.data)&&!['base','click','exit','art','menu'].includes(id),'Недопустимый или занятый id '+id);
+  expect(typeof s.title==='string'&&s.title.trim()&&typeof s.body==='string','Нужны title и body у '+id);
+  const count=s.buttons?.length,cols=s.columns??2,rows=Math.ceil(count/cols);
+  expect(Array.isArray(s.buttons)&&count>=1&&count<=20&&Number.isInteger(cols)&&cols>=1&&cols<=4,'Проверьте сетку '+id);
+  const f=m.data[id]={title:marker(id)+s.title,body:s.body,buttons:[]};
+  const layout=m.layout[id]=[],art=m.art[id]=[],names=new Set();
+  if(s.showInHome!==false)m.data.home.buttons.push({text:s.title,action:'open:'+id});
+  const w=Math.floor(380/cols)-4,h=Math.floor(146/rows)-4;
+  s.buttons.forEach((b,i)=>{
+   const rect=b.rect??[12+i%cols*(w+4),82+Math.floor(i/cols)*(h+4),w,h];
+   const [x,y,width,height]=rect;
+   const icon=b.icon||'',style=b.style??'plain';
+   expect(rect.length===4&&rect.every(Number.isInteger)&&x>=12&&y>=81&&x+width<=388&&y+height<=225&&width>=56&&height>=24,'Проверьте rect '+id+' / '+i);
+   for(const {rect:[l,t,a,c]} of layout)expect(x+width<=l||l+a<=x||y+height<=t||t+c<=y,'Перекрытие '+id+' / '+i);
+   expect(typeof b.id==='string'&&/^[a-z][a-z0-9_]{0,30}$/.test(b.id)&&!names.has(b.id),'Нужен уникальный id кнопки '+id+' / '+i);names.add(b.id);
+   expect(typeof b.text==='string'&&['plain','primary','success'].includes(style)&&(!icon||symbols.includes(icon)),'Подпись, стиль или значок '+id+' / '+i);
+   expect(typeof b.action==='string'&&/^(info:.+|open:[a-z0-9]+|refresh|close)$/s.test(b.action),'Действие '+id+' / '+i);
+   const left=icon?28:3;
+   layout.push({rect,box:[left,0,width-left-3,height-3,'c',style==='plain'?'d':'w',.97]});
+   art.push({style,icon});f.buttons.push({id:b.id,text:b.text,image:pathFor(id,i),action:b.action});
+  });
+  f.buttons.push({id:'_back',text:'Назад',image:pathFor(id,count),action:'open:'+(s.back??'home')});
+  art.push({style:'nav',icon:'back'});layout.push({rect:[8,6,22,21],box:null});
+ }
+}
+function exportProject(m){
+ return {format:'r7.project.2',data:m.data,art:m.art,theme:m.theme,extra:m.extra||[]};
+}
+function checkTheme(t){
+ expect(['color','paper','night','accent'].every(k=>/^#[0-9a-f]{6}$/i.test(t[k])),'Цвет задаётся как #rrggbb');
+ expect([1,.75].includes(t.scale)&&Number.isInteger(t.version)&&t.version>0&&t.version<=65535,'Проверьте версию и масштаб');
+ expect(Array.isArray(t.voteNames)&&t.voteNames.length===6&&t.voteNames.every(x=>typeof x==='string'),'Нужно шесть названий событий');
+}
+function readProject(obj){
+ const m=design();
+ if(!obj)return m;
+ const plan=obj.format==='r7.blueprint.2';
+ expect(plan||obj.format==='r7.project.2','Ожидается проект или чертёж R7 v2');
+ addScreens(m,obj.extra);
+ if(plan){
+  m.theme={...m.theme,...obj.theme};m.data.home.live={...m.data.home.live,...obj.profile};
+  for(const [id,v] of Object.entries(obj.screens||{})){
+   expect(Object.hasOwn(m.data,id),'Нет экрана '+id);
+   const f=m.data[id];
+   if(v.title!=null)f.title=(id==='home'?'':marker(id))+v.title;
+   if(v.body!=null)f.body=v.body;
+   for(const [i,patch] of Object.entries(v.buttons||{})){
+    expect(/^\d+$/.test(i)&&Object.hasOwn(f.buttons,i),'Нет кнопки '+id+' / '+i);
+    for(const [k,value] of Object.entries(patch)){
+     if(k==='icon'){
+      expect(symbols.includes(value)&&m.art[id]?.[i].icon&&symbols.includes(m.art[id][i].icon),'Проверьте значок '+id+' / '+i);
+      m.art[id][i].icon=value;if(f.buttons[i].tier)f.buttons[i].icon=value;
+     }else{
+      expect(['text','altText','reward','amount','cost','action'].includes(k)&&Object.hasOwn(f.buttons[i],k),'Недопустимое поле '+k);
+      f.buttons[i][k]=value;
+     }
+    }
+   }
+  }
+  if(!obj.screens?.home?.buttons)m.data.home.buttons.forEach(b=>{const id=b.action.slice(5);b.text=m.data[id].title.slice(marker(id).length);});
+ }else{
+  expect(Object.keys(m.data).length===Object.keys(obj.data).length,'Неверное число экранов');
+  for(const id of Object.keys(m.data)){
+   const src=obj.data[id];
+   expect(typeof src.title==='string'&&typeof src.body==='string'&&Array.isArray(src.buttons)&&src.buttons.length===m.data[id].buttons.length,'Проверьте экран '+id);
+   if(id==='home')continue;
+   const styles=obj.art[id];
+   expect(Array.isArray(styles)&&styles.length===m.art[id].length,'Проверьте стили '+id);
+   styles.forEach((a,i)=>{
+    const orig=m.art[id][i];
+    expect(a.style===orig.style&&a.alt===orig.alt&&(a.icon===orig.icon||symbols.includes(orig.icon)&&symbols.includes(a.icon)),'Проверьте стиль '+id+' / '+i);
+    expect(src.buttons[i].image===pathFor(id,i)&&src.buttons[i].altImage===m.data[id].buttons[i].altImage,'Проверьте ресурс '+id+' / '+i);
+   });
+   m.art[id]=styles;
+  }
+  for(const id of Object.keys(m.data))m.data[id]=obj.data[id];
+  m.theme=obj.theme;
+ }
+ checkTheme(m.theme);validateLive(m);return m;
+}
+
+
+const footText='Открыто 6 из 16    •    Выберите этап, чтобы узнать подробности';
+const footBox=[16,210,368,16,'c','d',.9];
+function compose(model,id,active=null,p=firstProfile(model)){
+ const {data,theme,layout}=model,k=group(id),f=data[id],a=backdrop(id,theme);
+ a.blit(closeArt(),370,6);
+ drawText(a,formatR7(f.title.replace(marker(id),''),p),titleBox);
+ drawText(a,formatR7(f.body,p),bodyBox[k]||bodyBox.style);
+ if(k==='mine')drawText(a,footText,footBox);
+ f.buttons.forEach((b,i)=>{
+   const {rect:[x,y],box}=layout[id][i],on=active?active.has(i):!!b.selected;
+   const face=sampleCard(model,id,i,p,on);
+   if(box)drawText(face,formatR7((on?b.altText:undefined)??b.text,p,b),box);
+   if(k==='vote'&&i<6)drawText(face,theme.voteNames[i],eventBox);
+   a.blit(face,x,y);
+ });
+ return a;
+}
+function preview(model,id,scale=3,active=null,p=firstProfile(model)){
+ const a=new Raster(464*scale,264*scale,'#1c1d2a');
+ a.blit(compose(model,id,active,p),32*scale,13*scale,400*scale,238*scale);
+ return a;
+}
+
+/* Генератор Bedrock JSON UI. Меняем только ActionForm с собственным маркером. */
+const packId='97d69eea-cdec-4b67-ac85-e4e64e72c223';
+const pretty=v=>JSON.stringify(v,null,2)+'\n';
+const full=['100%','100%'];
+const bind=(source,target='#visible')=>({binding_type:'view',source_property_name:source,target_property_name:target});
+const titleRef={binding_name:'#title_text'};
+const inactive=id=>"( (#title_text - '"+marker(id)+"') = #title_text )";
+const collection=(name,override)=>({binding_type:'collection',binding_collection_name:'form_buttons',binding_name:name,...(override?{binding_name_override:override}:{})});
+function routing(ids){
+ const insert=(array_name,value)=>({modifications:[{array_name,operation:'insert_back',value}]});
+ return {namespace:'server_form',
+  long_form:insert('bindings',[titleRef,bind("((#title_text"+ids.map(id=>" - '"+marker(id)+"'").join('')+") = #title_text)")]),
+  main_screen_content:insert('controls',[{r7_factory:{type:'panel',factory:{name:'server_form_factory',control_ids:{long_form:'@r7.menu'}}}}])
+ };
+}
+const fit=(n,t)=>Math.round(n*t.scale*100)/100;
+function place(rect,t){
+ const [x,y,w,h]=rect.map(n=>fit(n,t));
+ return {anchor_from:'top_left',anchor_to:'top_left',offset:[x,y],size:[w,h]};
+}
+function label(box,t,text,bindings){
+ const [x,y,w,h,align,color,scale=1]=box;
+ return {type:'label',anchor_from:'top_left',anchor_to:align==='l'?'left_middle':'center',
+  offset:[fit(align==='l'?x:x+w/2,t),fit(y+h/2,t)],max_size:[fit(w,t),fit(h,t)],layer:4,
+  text,localize:false,shadow:color==='w',color:color==='w'?[1,1,1]:[.15,.10,.16],
+  text_alignment:align==='l'?'left':'center',font_scale_factor:fit(scale,t),...(bindings?{bindings}:{})};
+}
+function hit(exit){
+ const action=exit?'button.menu_exit':'button.form_button_click';
+ return {type:'button',size:full,layer:6,sound_name:'random.click',
+  default_control:'normal',hover_control:'hover',pressed_control:'down',
+  button_mappings:[{from_button_id:'button.menu_select',to_button_id:action,mapping_type:'pressed'},
+                   {from_button_id:'button.menu_ok',to_button_id:action,mapping_type:'focused'}],
+  controls:[{normal:{type:'panel',size:full}},{hover:{type:'image',size:full,texture:'textures/r7/focus',nineslice_size:2}},
+    {down:{type:'image',size:full,texture:'textures/r7/down',nineslice_size:2}}],
+  ...(!exit?{bindings:[{binding_type:'collection_details',binding_collection_name:'form_buttons'}]}:{})};
+}
+function layoutFor(model,id){
+ const t=model.theme,buttons=model.layout[id].map(({rect,box},i)=>{
+   const controls=[{'art@r7.art':{}}];
+   if(box)controls.push({caption:label(box,t,'#form_button_text',[collection('#form_button_text')])});
+   if(id==='vote'&&i<6)controls.push({event_name:label(eventBox,t,t.voteNames[i])});
+   controls.push({'click@r7.click':{}});
+   return {['slot_'+i]:{type:'panel',collection_index:i,...place(rect,t),controls}};
+ });
+ const controls=[
+   {backdrop:{type:'image',texture:'textures/r7/bg/'+id,size:full,layer:1}},
+   {title:label(titleBox,t,'#text',[{binding_name:'#title_text',binding_name_override:'#r7_header'},bind("(#r7_header - '"+marker(id)+"')",'#text')])},
+   {body:label(bodyBox[id]||bodyBox.style,t,'#form_text',[{binding_name:'#form_text'}])},
+   {items:{type:'collection_panel',size:full,layer:2,collection_name:'form_buttons',controls:buttons}},
+   {close:{type:'panel',layer:3,...place([370,6,22,21],t),controls:[
+     {x:{type:'image',texture:'textures/r7/close',size:full}},{'exit@r7.exit':{}}]}}
+ ];
+ if(id==='mine')controls.push({hint:label(footBox,t,footText)});
+ return {type:'panel',layer:2,size:[fit(400,t),fit(238,t)],bindings:[titleRef,bind('(not '+inactive(id)+')')],controls};
+}
+function resources(model){
+ validateLive(model);
+ const ids=screenIds(model),t=model.theme,version=[1,0,t.version];
+ const files={
+  'manifest.json':pretty({format_version:2,
+    header:{name:'Рубин • R7'+(t.scale<1?' / Компактный':''),description:ids.length===7?'Семь меню сервера • JSON UI':'Меню сервера • JSON UI',uuid:packId,version,min_engine_version:[1,21,90]},
+    modules:[{type:'resources',uuid:'92bc5fc7-edb9-4021-9854-c64973cccd1c',version}]}),
+  'pack_icon.png':png(logo()),
+  'ui/server_form.json':pretty(routing(ids)),
+  'ui/_ui_defs.json':pretty({ui_defs:['ui/r7/base.json',...ids.map(id=>'ui/r7/'+id+'.json')]}),
+  'ui/r7/base.json':pretty({namespace:'r7',
+   menu:{type:'panel',size:[fit(400,t),fit(238,t)],layer:10,controls:ids.map(id=>({[id+'@r7.'+id]:{}}))},
+   art:{type:'image',size:full,layer:1,bindings:[collection('#form_button_texture','#texture'),collection('#form_button_texture_file_system','#texture_file_system'),bind("(not ((#texture = '') or (#texture = 'loading')))")]},
+   click:hit(false),exit:hit(true)}),
+  'textures/r7/close.png':png(closeArt())
+ };
+ for(const id of ids){
+   files['ui/r7/'+id+'.json']=pretty({namespace:'r7',[id]:layoutFor(model,id)});
+   files['textures/r7/bg/'+id+'.png']=png(backdrop(id,t));
+ }
+ for(const name of ['focus','down']){
+   const a=new Raster(8,8,name==='focus'?'#fff4aa':'#ffc557');
+   a.r(1,1,6,6,name==='focus'?'#ffffff28':'#25102a55');files['textures/r7/'+name+'.png']=png(a);
+ }
+ for(const id in model.art)model.data[id].buttons.forEach((b,i)=>{
+   files[pathFor(id,i)+'.png']=png(sampleCard(model,id,i,firstProfile(model),false));
+   if(b.altImage)files[pathFor(id,i,true)+'.png']=png(card(model,id,i,true));
+ });
+ for(const [path,art] of liveArt(model))files[path+'.png']=png(art);
+ return files;
+}
+function verify(model,files){
+ const idsOk=new Set(Object.keys(model.data));
+ const packArt=[...liveArt(model)];
+ if(packArt.length!==225)throw Error('Неполный набор состояний');
+ for(const [p] of packArt)if(!files[p+'.png'])throw Error('Не найдено '+p);
+ if(!model.data.home||model.data.home.title.includes('[R7:'))throw Error('Проверьте home');
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ for(const [id,f] of Object.entries(model.data)){
+   const k=group(id);
+   if(id!=='home'&&(!f.title.startsWith(marker(id))||f.buttons.length!==model.layout[k].length||!f.title.slice(marker(id).length).trim()||f.title.slice(marker(id).length).includes('[R7:')))throw Error('Проверьте заголовок и кнопки '+id);
+   for(const [i,b] of f.buttons.entries()){
+    if(!b.text.trim()||!b.action||!(/^(toggle|vote|all|claim|close|refresh)$|^info:.+|^open:[a-z0-9]+$/s).test(b.action))throw Error('Пустая кнопка или неизвестное действие '+id+' / '+i);
+    if(b.action.startsWith('open:')&&!idsOk.has(b.action.slice(5)))throw Error('Нет такого раздела '+b.action);
+    if(id!=='home'){
+     const [x,y,w,h]=model.layout[k][i].rect;if(x<0||y<0||w<=0||h<=0||x+w>400||y+h>238)throw Error('Вне кадра '+id+' / '+i);
+     if(!eq(model.layout[k][i],model.layout[id][i]))throw Error('Несовместимые слоты '+id);
+     if(!files[b.image+'.png']||(b.altImage&&!files[b.altImage+'.png']))throw Error('Нет текстуры '+id+' / '+i);
+    }
+   }
+ }
+ for(const [path,file] of Object.entries(files))if(path.endsWith('.json'))JSON.parse(file);
+}
+
+const behavior={"manifest.json":"{\n  \"format_version\": 2,\n  \"header\": {\n    \"name\": \"R7 • Серверные меню\",\n    \"description\": \"Демо семи форм R7. Используйте часы на блоке.\",\n    \"uuid\": \"042aae69-7d6c-49fb-a902-1b71d4dee734\",\n    \"version\": [1, 0, 2],\n    \"min_engine_version\": [1, 21, 90]\n  },\n  \"modules\": [\n    {\n      \"type\": \"data\",\n      \"uuid\": \"69fcd097-60ab-4c42-857d-12672acf1b47\",\n      \"version\": [1, 0, 2]\n    },\n    {\n      \"type\": \"script\",\n      \"language\": \"javascript\",\n      \"entry\": \"scripts/main.js\",\n      \"uuid\": \"a251dc19-2f51-4b86-810e-de8bad2af0dc\",\n      \"version\": [1, 0, 2]\n    }\n  ],\n  \"dependencies\": [\n    { \"module_name\": \"@minecraft/server\", \"version\": \"2.0.0\" },\n    { \"module_name\": \"@minecraft/server-ui\", \"version\": \"2.0.0\" }\n  ]\n}\n","scripts/main.js":"import { GameMode, Player, system, world } from \"@minecraft/server\";\nimport { ActionFormData, FormCancelationReason } from \"@minecraft/server-ui\";\nimport catalog from \"./screens.js\";\n\n// Только данные сервера. Клиент отвечает индексом в открытой форме.\n/** @type {Record\u003cstring, any>} */\nconst screens = catalog;\nconst live = screens.home.live;\nconst storeKey = \"r7:profile_v2\";\nconst sessions = new Map();\nconst own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);\nconst wait = ticks => new Promise(resolve => system.runTimeout(() => resolve(), ticks));\nconst utc = () => Math.floor(Date.now() / 86400000);\nconst passPages = [\"pass1\", \"pass\", \"pass3\", \"pass4\", \"pass5\"];\nconst wallets = [\"balance\", \"gems\", \"keys\", \"coins\"];\nconst tiers = [];\nconst number = (v, min = 0, max = Number.MAX_SAFE_INTEGER) =>\n  Number.isSafeInteger(v) && v >= min && v \u003c= max;\nconst check = (ok, where) => { if (!ok) throw Error(\"Проверьте \" + where); };\nconst validSku = v => typeof v === \"string\" && /^[a-z0-9_-]{1,48}$/.test(v) && !own(Object.prototype, v);\n\nfunction validateProgress(p) {\n  check(p.version === 2 && number(p.level, 0, 50) && number(p.balance) &&\n    number(p.goal, 1) && number(p.xp, 0, p.goal) &&\n    number(p.mineGoal, 1) && number(p.mineXp, 0, p.mineGoal), \"уровень, баланс и опыт\");\n}\n\nfunction validateCatalog() {\n  if (live === undefined) return;\n  validateProgress(live);\n  check(number(live.claimedThrough, 0, live.level) && Array.isArray(live.icons), \"home.live\");\n  const products = new Set();\n  for (const [id, screen] of Object.entries(screens)) {\n    const page = passPages.indexOf(id);\n    const length = page >= 0 ? 17 : ({ mine:18, daily:9, shop:8 })[id];\n    if (length) check(screen.buttons.length === length, id);\n    screen.buttons.forEach((b, i) => {\n      const where = id + \"[\" + i + \"]\";\n      for (const path of [b.image, b.altImage]) {\n        if (path !== undefined) check(typeof path === \"string\" && /^textures\\/r7\\/(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+$/.test(path), where);\n      }\n      const tier = page >= 0 && i \u003c 10;\n      const day = id === \"daily\" && i \u003c 7;\n      const product = id === \"shop\" && i \u003c 7;\n      check((b.tier !== undefined) === tier && (b.day !== undefined) === day &&\n        (b.sku !== undefined) === product, where);\n      if (tier || day) check(wallets.includes(b.reward) && number(b.amount, 1), where);\n      if (tier) {\n        check(b.tier === page * 10 + i + 1 && /^[a-z0-9_]+$/.test(b.icon) && live.icons.includes(b.icon), where);\n        tiers.push(b);\n      }\n      if (day) check(b.day === i + 1, where);\n      if (product) {\n        check(validSku(b.sku) && !products.has(b.sku) && number(b.cost, 1), where);\n        products.add(b.sku);\n      }\n      check(b.meter === (page >= 0 && i === 16 ? \"pass\" : id === \"mine\" && i === 17 ? \"mine\" : undefined), where);\n    });\n  }\n  check(tiers.length === 50 && screens.daily && products.size === 7, \"каталог R7 v2\");\n}\n\nfunction initialChoices() {\n  const active = {};\n  for (const [id, screen] of Object.entries(screens)) {\n    active[id] = [];\n    const chosen = screen.buttons.findIndex(b => b.action === \"vote\" && b.selected);\n    if (chosen >= 0) active[id].push(chosen);\n  }\n  return active;\n}\n\nfunction validateProfile(p) {\n  validateProgress(p);\n  check(wallets.every(k => number(p[k])) && number(p.rev) &&\n    Array.isArray(p.claims) && p.claims.every(n => number(n, 1, 50)) &&\n    number(p.lastDay) && number(p.day, 1, 7) &&\n    p.inventory && !Array.isArray(p.inventory) && typeof p.inventory === \"object\" &&\n    Object.entries(p.inventory).every(([key, qty]) => validSku(key) && number(qty)) &&\n    p.active && typeof p.active === \"object\" && !Array.isArray(p.active) &&\n    Object.values(p.active).every(list => Array.isArray(list) && list.every(i => number(i))), storeKey);\n}\n\n// Одна запись на изменение. Никогда не заменяем испорченный профиль стартовым.\nfunction save(player, p) {\n  p.rev++;\n  validateProfile(p);\n  player.setDynamicProperty(storeKey, JSON.stringify(p));\n}\n\n/** Копия состояния для другого кода BP. @param {Player} player */\nexport function getProfile(player) {\n  if (live === undefined) return;\n  const raw = player.getDynamicProperty(storeKey);\n  if (raw !== undefined) {\n    if (typeof raw !== \"string\") throw Error(storeKey);\n    const p = JSON.parse(raw);\n    validateProfile(p);\n    return p;\n  }\n  const { version, level, xp, goal, mineXp, mineGoal, balance, claimedThrough } = live;\n  const p = {\n    version, rev:0, level, xp, goal, mineXp, mineGoal, balance,\n    claims:Array.from({ length:claimedThrough }, (_, i) => i + 1),\n    gems:0, keys:0, coins:0, day:1, lastDay:0, inventory:{}, active:initialChoices()\n  };\n  save(player, p);\n  return p;\n}\n\n/** Вызывайте из доверенного обработчика события сервера.\n * @param {Player} player\n * @param {number} amount\n */\nexport function addExperience(player, amount) {\n  check(number(amount, 1, 1000000), \"количество опыта\");\n  const p = getProfile(player);\n  if (!p || (p.level === 50 && p.xp === p.goal && p.mineXp === p.mineGoal)) return;\n  p.mineXp = Math.min(p.mineGoal, p.mineXp + amount);\n  const total = p.xp + amount;\n  p.level = Math.min(50, p.level + Math.floor(total / p.goal));\n  p.xp = p.level === 50 ? p.goal : total % p.goal;\n  save(player, p);\n}\n\nconst dayOf = (p, date) => p.lastDay && p.lastDay \u003c date ? p.day % 7 + 1 : p.day;\nconst passState = (p, b) => p.claims.includes(b.tier) ? \"taken\" : b.tier \u003c= p.level ? \"ready\" :\n  b.tier === p.level + 1 ? \"next\" : \"locked\";\nfunction dailyState(p, b, date) {\n  const day = dayOf(p, date);\n  if (b.day \u003c day || (b.day === day && p.lastDay >= date)) return \"taken\";\n  return b.day === day ? \"ready\" : \"locked\";\n}\n\nfunction imageOf(p, b, i, date, fallback) {\n  const base = \"textures/r7/live/\";\n  if (b.tier) return base + \"pass/\" + b.icon + \"_\" + passState(p, b);\n  if (b.day) return base + \"daily/\" + b.day + \"_\" + dailyState(p, b, date);\n  if (b.sku && i \u003c 6) return base + \"shop/\" + i + (p.balance >= b.cost ? \"_afford\" : \"_costly\");\n  if (b.meter === \"pass\") return base + \"pass/p\" + Math.round(18 * p.xp / p.goal);\n  if (b.meter === \"mine\") return base + \"mine/p\" + Math.round(20 * p.mineXp / p.mineGoal);\n  return fallback;\n}\n\nfunction expand(text, p, player, date, b = {}) {\n  if (!p || !text.includes(\"{\")) return text;\n  const values = { player:player.name, day:dayOf(p, date), remaining:Math.max(0, p.goal - p.xp) };\n  if (text.includes(\"{available}\")) values[\"available\"] = tiers.filter(item => passState(p, item) === \"ready\").length;\n  for (const k of [\"tier\", \"cost\", \"amount\"]) if (own(b, k)) values[k] = b[k];\n  for (const k of [\"level\", \"xp\", \"goal\", \"mineXp\", \"mineGoal\", ...wallets]) values[k] = p[k];\n  return text.replace(/\\{([a-zA-Z]+)\\}/g, (raw, key) => own(values, key) ? String(values[key]) : raw);\n}\n\nfunction makeForm(screen, selected, p, player, date) {\n  const form = new ActionFormData().title(expand(screen.title, p, player, date)).body(expand(screen.body, p, player, date));\n  screen.buttons.forEach((b, i) => {\n    const text = selected.has(i) ? (b.altText ?? b.text) : b.text;\n    const fallback = selected.has(i) ? (b.altImage ?? b.image) : b.image;\n    const image = p ? imageOf(p, b, i, date, fallback) : fallback;\n    const caption = expand(text, p, player, date, b);\n    if (image) form.button(caption, image);\n    else form.button(caption);\n  });\n  return form;\n}\n\n// Чат и переходы между экранами иногда временно блокируют формы.\n// Повторяем только UserBusy. При закрытии вручную сразу выходим.\nasync function choose(player, form, length, connected) {\n  for (let attempt = 0; attempt \u003c 6; attempt++) {\n    await wait(attempt ? 4 : 1);\n    if (!connected()) return;\n    const result = await form.show(player);\n    if (!connected()) return;\n    if (result.canceled) {\n      if (result.cancelationReason === FormCancelationReason.UserBusy) continue;\n      return;\n    }\n    const i = result.selection;\n    if (Number.isInteger(i) && i >= 0 && i \u003c length) return i;\n    return;\n  }\n  player.sendMessage(\"§eR7 • Закройте чат или другое окно и попробуйте ещё раз.\");\n}\n\n// Возвращаем подтверждение только после успешной записи.\nfunction claim(player, p, id, b, date) {\n  if (id === \"daily\") {\n    const reward = b.day ? b : screens.daily.buttons[dayOf(p, date) - 1];\n    if (dailyState(p, reward, date) !== \"ready\") return \"Награда этого дня сейчас недоступна.\";\n    p.day = reward.day;\n    p.lastDay = date;\n    p[reward.reward] += reward.amount;\n  } else {\n    const batch = (b.tier ? [b] : tiers).filter(item => passState(p, item) === \"ready\");\n    if (!batch.length) return \"Нет доступных наград. Проверьте уровень и отметки.\";\n    for (const item of batch) {\n      p.claims.push(item.tier);\n      p[item.reward] += item.amount;\n    }\n  }\n  save(player, p);\n}\n\nasync function buy(player, b, p, connected) {\n  const { sku, cost } = b;\n  const description = expand(b.text, p, player, utc(), b);\n  const dialog = new ActionFormData().title(\"Подтвердить покупку\")\n    .body(description + \"\\nЦена в R7 — \" + cost + \" фрагм.\\nУ вас — \" + p.balance +\n      \"\\nКуплено ранее — \" + (p.inventory[sku] ?? 0))\n    .button(\"Купить за \" + cost).button(\"Отмена\");\n  const result = await choose(player, dialog, 2, connected);\n  if (result !== 0) return;\n  const fresh = getProfile(player);\n  if (fresh.rev !== p.rev || sku !== b.sku || cost !== b.cost) return \"Данные изменились. Выберите товар заново.\";\n  if (fresh.balance \u003c cost) return \"Не хватает фрагментов — \" + (cost - fresh.balance);\n  fresh.balance -= cost;\n  fresh.inventory[sku] = (fresh.inventory[sku] ?? 0) + 1;\n  save(player, fresh);\n  return description.split(\"\\n\")[0] + \"\\nВсего куплено в R7 — \" + fresh.inventory[sku] +\n    \"\\nОсталось фрагментов — \" + fresh.balance;\n}\n\n/** @param {Player} player */\nexport async function openMenu(player, id = \"home\") {\n  if (!player.isValid) return;\n  const uid = player.id;\n  if (sessions.has(uid)) return;\n  const token = {};\n  sessions.set(uid, token);\n  const connected = () => sessions.get(uid) === token && player.isValid;\n  try {\n    while (connected()) {\n      if (!own(screens, id)) {\n        player.sendMessage(\"§eR7 • Доступные меню — \" + Object.keys(screens).join(\", \"));\n        return;\n      }\n      const p = getProfile(player);\n      const active = p ? p.active : legacyChoices(uid);\n      const selected = new Set(active[id] ?? []);\n      const screen = screens[id], date = utc();\n      const form = makeForm(screen, selected, p, player, date);\n      const i = await choose(player, form, screen.buttons.length, connected);\n      if (i === undefined || !connected()) return;\n      // За время ожидания мог измениться уровень или наступить новый день.\n      if (p && (date !== utc() || getProfile(player).rev !== p.rev)) continue;\n      const b = screen.buttons[i], action = b.action;\n      let notice;\n      if (p && b.sku) {\n        notice = await buy(player, b, p, connected);\n      } else if (p && (b.tier || b.day || (action === \"all\" && (id === \"daily\" || passPages.includes(id))))) {\n        notice = claim(player, p, id, b, date);\n      } else if (action.startsWith(\"open:\")) {\n        id = action.slice(5);\n      } else if (action.startsWith(\"info:\")) {\n        notice = expand(action.slice(5), p, player, date, b);\n      } else if (action === \"close\") return;\n      else if (action !== \"refresh\") {\n        if (action === \"toggle\") {\n          if (selected.has(i)) selected.delete(i);\n          else selected.add(i);\n        } else if (action === \"vote\") {\n          screen.buttons.forEach((other, j) => { if (other.action === \"vote\") selected.delete(j); });\n          selected.add(i);\n        } else if (action === \"claim\") selected.add(i);\n        else if (action === \"all\") {\n          screen.buttons.forEach((other, j) => { if (other.action === \"claim\") selected.add(j); });\n        } else throw Error(\"Неизвестное действие в \" + id + \", индекс \" + i);\n        active[id] = [...selected];\n        if (p) save(player, p);\n      }\n      if (notice && connected()) {\n        const info = new ActionFormData().title(\"Подробности\").body(notice).button(\"Назад\");\n        if (await choose(player, info, 1, connected) !== 0) return;\n      }\n    }\n  } catch (err) {\n    if (connected()) {\n      console.warn(\"[R7] \" + id + \" — \" + String(err));\n      player.sendMessage(\"§cR7 • Не удалось открыть меню. Проверьте журнал сервера.\");\n    }\n  } finally {\n    if (sessions.get(uid) === token) sessions.delete(uid);\n  }\n}\n\n// Старый каталог без home.live сохраняет отметки только до выхода.\nconst legacy = new Map();\nfunction legacyChoices(uid) {\n  if (!legacy.has(uid)) legacy.set(uid, initialChoices());\n  return legacy.get(uid);\n}\n\nvalidateCatalog();\nworld.afterEvents.playerLeave.subscribe(({ playerId }) => {\n  sessions.delete(playerId);\n  legacy.delete(playerId);\n});\n\nif (live) world.afterEvents.playerBreakBlock.subscribe(({ player }) => {\n  try {\n    if (player.getGameMode() === GameMode.Survival) addExperience(player, 100);\n  } catch (err) {\n    console.warn(\"[R7] Опыт — \" + String(err));\n  }\n});\n\nsystem.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {\n  if (id === \"r7:open\" && sourceEntity instanceof Player) {\n    openMenu(sourceEntity, message.trim().toLowerCase() || \"home\");\n  }\n});\n\n// Уберите эту подписку, если часы уже используются другим аддоном.\nworld.beforeEvents.playerInteractWithBlock.subscribe(event => {\n  if (event.itemStack?.typeId !== \"minecraft:clock\") return;\n  event.cancel = true;\n  if (!event.isFirstEvent) return;\n  const player = event.player;\n  system.run(() => openMenu(player));\n});\r\n"};
+const initial={"format":"r7.project.2","data":{"home":{"title":"Рубин  /  Меню сервера","body":"Привет, {player}!\nФрагменты  {balance}    •    Ключи  {keys}\nСапфиры  {gems}    •    Монеты  {coins}\nНаграды и покупки действуют внутри R7.","buttons":[{"text":"Боевой пропуск","action":"open:pass"},{"text":"Задания шахтёра","action":"open:mine"},{"text":"Ежедневные награды","action":"open:daily"},{"text":"Клан «Аврора»","action":"open:clan"},{"text":"Голосование за событие","action":"open:vote"},{"text":"Персонализация","action":"open:style"},{"text":"Магазин фрагментов","action":"open:shop"}],"live":{"version":2,"level":17,"xp":3265,"goal":4500,"balance":325,"claimedThrough":13,"mineXp":5247,"mineGoal":6500,"icons":["shard","gift","gem","gold","coins","key","key_blue","key_green","key_red","leaf","wing","flask","forge","anvil","fire","emerald","helm","home","sword","disc","skull","star","tag","ice","box","pearl","heart","egg","flag","pick","shield","clock","crate","mask","eye","tower","sun","chest"]}},"pass":{"title":"[R7:pass] Боевой пропуск","body":"Уровень {level} / 50    •    Фрагменты  {balance}","buttons":[{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_00","action":"info:Награда уже получена.","tier":11,"icon":"shard","amount":15,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_01","action":"info:Награда уже получена.","tier":12,"icon":"shard","amount":16,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_02","action":"info:Награда уже получена.","tier":13,"icon":"shard","amount":16,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_03","action":"claim","altImage":"textures/r7/cards/pass_03_alt","tier":14,"icon":"shard","amount":17,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_04","action":"claim","altImage":"textures/r7/cards/pass_04_alt","tier":15,"icon":"gem","amount":40,"reward":"gems"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_05","action":"claim","altImage":"textures/r7/cards/pass_05_alt","tier":16,"icon":"shard","amount":18,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_06","action":"claim","altImage":"textures/r7/cards/pass_06_alt","tier":17,"icon":"shard","amount":18,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_07","action":"info:Достигните уровня 18, чтобы забрать награду.","tier":18,"icon":"shard","amount":19,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass_08","action":"info:Достигните уровня 19, чтобы забрать награду.","tier":19,"icon":"shard","amount":19,"reward":"balance"},{"text":"Ур. {tier}\nКлюч","image":"textures/r7/cards/pass_09","action":"info:Достигните уровня 20, чтобы забрать награду.","tier":20,"icon":"key","amount":1,"reward":"keys"},{"text":"Ранее","image":"textures/r7/cards/pass_10","action":"open:pass1"},{"text":"2 / 5","image":"textures/r7/cards/pass_11","action":"info:Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать."},{"text":"Магазин","image":"textures/r7/cards/pass_12","action":"open:shop"},{"text":"Забрать всё ({available})","image":"textures/r7/cards/pass_13","action":"all"},{"text":"Далее","image":"textures/r7/cards/pass_14","action":"open:pass3"},{"text":"Назад","image":"textures/r7/cards/pass_15","action":"open:home"},{"text":"Опыт {xp} / {goal}   •   ещё {remaining}","image":"textures/r7/cards/pass_16","action":"refresh","meter":"pass"}]},"pass1":{"title":"[R7:pass] Боевой пропуск","body":"Уровень {level} / 50    •    Фрагменты  {balance}","buttons":[{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_00","action":"info:Награда уже получена.","tier":1,"icon":"shard","amount":10,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_01","action":"info:Награда уже получена.","tier":2,"icon":"shard","amount":11,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_02","action":"info:Награда уже получена.","tier":3,"icon":"shard","amount":11,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_03","action":"info:Награда уже получена.","tier":4,"icon":"shard","amount":12,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_04","action":"info:Награда уже получена.","tier":5,"icon":"gem","amount":40,"reward":"gems"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_05","action":"info:Награда уже получена.","tier":6,"icon":"shard","amount":13,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_06","action":"info:Награда уже получена.","tier":7,"icon":"shard","amount":13,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_07","action":"info:Награда уже получена.","tier":8,"icon":"shard","amount":14,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass1_08","action":"info:Награда уже получена.","tier":9,"icon":"shard","amount":14,"reward":"balance"},{"text":"Ур. {tier}\nКлюч","image":"textures/r7/cards/pass1_09","action":"info:Награда уже получена.","tier":10,"icon":"key","amount":1,"reward":"keys"},{"text":"Ранее","image":"textures/r7/cards/pass1_10","action":"open:pass5"},{"text":"1 / 5","image":"textures/r7/cards/pass1_11","action":"info:Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать."},{"text":"Магазин","image":"textures/r7/cards/pass1_12","action":"open:shop"},{"text":"Забрать всё ({available})","image":"textures/r7/cards/pass1_13","action":"all"},{"text":"Далее","image":"textures/r7/cards/pass1_14","action":"open:pass"},{"text":"Назад","image":"textures/r7/cards/pass1_15","action":"open:home"},{"text":"Опыт {xp} / {goal}   •   ещё {remaining}","image":"textures/r7/cards/pass1_16","action":"refresh","meter":"pass"}]},"pass3":{"title":"[R7:pass] Боевой пропуск","body":"Уровень {level} / 50    •    Фрагменты  {balance}","buttons":[{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_00","action":"info:Достигните уровня 21, чтобы забрать награду.","tier":21,"icon":"shard","amount":20,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_01","action":"info:Достигните уровня 22, чтобы забрать награду.","tier":22,"icon":"shard","amount":21,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_02","action":"info:Достигните уровня 23, чтобы забрать награду.","tier":23,"icon":"shard","amount":21,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_03","action":"info:Достигните уровня 24, чтобы забрать награду.","tier":24,"icon":"shard","amount":22,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_04","action":"info:Достигните уровня 25, чтобы забрать награду.","tier":25,"icon":"gem","amount":40,"reward":"gems"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_05","action":"info:Достигните уровня 26, чтобы забрать награду.","tier":26,"icon":"shard","amount":23,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_06","action":"info:Достигните уровня 27, чтобы забрать награду.","tier":27,"icon":"shard","amount":23,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_07","action":"info:Достигните уровня 28, чтобы забрать награду.","tier":28,"icon":"shard","amount":24,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass3_08","action":"info:Достигните уровня 29, чтобы забрать награду.","tier":29,"icon":"shard","amount":24,"reward":"balance"},{"text":"Ур. {tier}\nКлюч","image":"textures/r7/cards/pass3_09","action":"info:Достигните уровня 30, чтобы забрать награду.","tier":30,"icon":"key","amount":1,"reward":"keys"},{"text":"Ранее","image":"textures/r7/cards/pass3_10","action":"open:pass"},{"text":"3 / 5","image":"textures/r7/cards/pass3_11","action":"info:Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать."},{"text":"Магазин","image":"textures/r7/cards/pass3_12","action":"open:shop"},{"text":"Забрать всё ({available})","image":"textures/r7/cards/pass3_13","action":"all"},{"text":"Далее","image":"textures/r7/cards/pass3_14","action":"open:pass4"},{"text":"Назад","image":"textures/r7/cards/pass3_15","action":"open:home"},{"text":"Опыт {xp} / {goal}   •   ещё {remaining}","image":"textures/r7/cards/pass3_16","action":"refresh","meter":"pass"}]},"pass4":{"title":"[R7:pass] Боевой пропуск","body":"Уровень {level} / 50    •    Фрагменты  {balance}","buttons":[{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_00","action":"info:Достигните уровня 31, чтобы забрать награду.","tier":31,"icon":"shard","amount":25,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_01","action":"info:Достигните уровня 32, чтобы забрать награду.","tier":32,"icon":"shard","amount":26,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_02","action":"info:Достигните уровня 33, чтобы забрать награду.","tier":33,"icon":"shard","amount":26,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_03","action":"info:Достигните уровня 34, чтобы забрать награду.","tier":34,"icon":"shard","amount":27,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_04","action":"info:Достигните уровня 35, чтобы забрать награду.","tier":35,"icon":"gem","amount":40,"reward":"gems"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_05","action":"info:Достигните уровня 36, чтобы забрать награду.","tier":36,"icon":"shard","amount":28,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_06","action":"info:Достигните уровня 37, чтобы забрать награду.","tier":37,"icon":"shard","amount":28,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_07","action":"info:Достигните уровня 38, чтобы забрать награду.","tier":38,"icon":"shard","amount":29,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass4_08","action":"info:Достигните уровня 39, чтобы забрать награду.","tier":39,"icon":"shard","amount":29,"reward":"balance"},{"text":"Ур. {tier}\nКлюч","image":"textures/r7/cards/pass4_09","action":"info:Достигните уровня 40, чтобы забрать награду.","tier":40,"icon":"key","amount":1,"reward":"keys"},{"text":"Ранее","image":"textures/r7/cards/pass4_10","action":"open:pass3"},{"text":"4 / 5","image":"textures/r7/cards/pass4_11","action":"info:Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать."},{"text":"Магазин","image":"textures/r7/cards/pass4_12","action":"open:shop"},{"text":"Забрать всё ({available})","image":"textures/r7/cards/pass4_13","action":"all"},{"text":"Далее","image":"textures/r7/cards/pass4_14","action":"open:pass5"},{"text":"Назад","image":"textures/r7/cards/pass4_15","action":"open:home"},{"text":"Опыт {xp} / {goal}   •   ещё {remaining}","image":"textures/r7/cards/pass4_16","action":"refresh","meter":"pass"}]},"pass5":{"title":"[R7:pass] Боевой пропуск","body":"Уровень {level} / 50    •    Фрагменты  {balance}","buttons":[{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_00","action":"info:Достигните уровня 41, чтобы забрать награду.","tier":41,"icon":"shard","amount":30,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_01","action":"info:Достигните уровня 42, чтобы забрать награду.","tier":42,"icon":"shard","amount":31,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_02","action":"info:Достигните уровня 43, чтобы забрать награду.","tier":43,"icon":"shard","amount":31,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_03","action":"info:Достигните уровня 44, чтобы забрать награду.","tier":44,"icon":"shard","amount":32,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_04","action":"info:Достигните уровня 45, чтобы забрать награду.","tier":45,"icon":"gem","amount":40,"reward":"gems"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_05","action":"info:Достигните уровня 46, чтобы забрать награду.","tier":46,"icon":"shard","amount":33,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_06","action":"info:Достигните уровня 47, чтобы забрать награду.","tier":47,"icon":"shard","amount":33,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_07","action":"info:Достигните уровня 48, чтобы забрать награду.","tier":48,"icon":"shard","amount":34,"reward":"balance"},{"text":"Ур. {tier}\n×{amount}","image":"textures/r7/cards/pass5_08","action":"info:Достигните уровня 49, чтобы забрать награду.","tier":49,"icon":"shard","amount":34,"reward":"balance"},{"text":"Ур. {tier}\nКлюч","image":"textures/r7/cards/pass5_09","action":"info:Достигните уровня 50, чтобы забрать награду.","tier":50,"icon":"key","amount":1,"reward":"keys"},{"text":"Ранее","image":"textures/r7/cards/pass5_10","action":"open:pass4"},{"text":"5 / 5","image":"textures/r7/cards/pass5_11","action":"info:Доступно 50 уровней. Листайте стрелками. Золотые карточки можно забрать."},{"text":"Магазин","image":"textures/r7/cards/pass5_12","action":"open:shop"},{"text":"Забрать всё ({available})","image":"textures/r7/cards/pass5_13","action":"all"},{"text":"Далее","image":"textures/r7/cards/pass5_14","action":"open:pass1"},{"text":"Назад","image":"textures/r7/cards/pass5_15","action":"open:home"},{"text":"Опыт {xp} / {goal}   •   ещё {remaining}","image":"textures/r7/cards/pass5_16","action":"refresh","meter":"pass"}]},"mine":{"title":"[R7:mine] Задания шахтёра","body":"Задание   •   Жар горна\nОпыт  {mineXp} / {mineGoal}","buttons":[{"text":"1","image":"textures/r7/cards/mine_00","action":"info:Этап 1. Добудьте 20 камней. Выполнено."},{"text":"2","image":"textures/r7/cards/mine_01","action":"info:Этап 2. Соберите 8 углей. Выполнено."},{"text":"3","image":"textures/r7/cards/mine_02","action":"info:Этап 3. Выплавьте 4 слитка. Выполнено."},{"text":"4","image":"textures/r7/cards/mine_03","action":"info:Этап 4. Сделайте печь. Выполнено."},{"text":"5","image":"textures/r7/cards/mine_04","action":"info:Этап 5. Найдите жилу меди. Выполнено."},{"text":"6","image":"textures/r7/cards/mine_05","action":"info:Этап 6. Почините кирку. Выполнено."},{"text":"7","image":"textures/r7/cards/mine_06","action":"info:Этап 7. Выплавьте 32 слитка железа. Прогресс 18 / 32."},{"text":"8","image":"textures/r7/cards/mine_07","action":"info:Этап 8. Найдите изумруд. Сначала завершите предыдущий этап."},{"text":"9","image":"textures/r7/cards/mine_08","action":"info:Этап 9. Откройте сундук. Сначала завершите предыдущий этап."},{"text":"10","image":"textures/r7/cards/mine_09","action":"info:Этап 10. Пройдите 100 блоков под землёй. Сначала завершите предыдущий этап."},{"text":"11","image":"textures/r7/cards/mine_10","action":"info:Этап 11. Используйте зелье. Сначала завершите предыдущий этап."},{"text":"12","image":"textures/r7/cards/mine_11","action":"info:Этап 12. Добудьте 16 единиц лазурита. Сначала завершите предыдущий этап."},{"text":"13","image":"textures/r7/cards/mine_12","action":"info:Этап 13. Переименуйте кирку. Сначала завершите предыдущий этап."},{"text":"14","image":"textures/r7/cards/mine_13","action":"info:Этап 14. Посетите лавовое озеро. Сначала завершите предыдущий этап."},{"text":"15","image":"textures/r7/cards/mine_14","action":"info:Этап 15. Продайте 8 изумрудов. Сначала завершите предыдущий этап."},{"text":"16","image":"textures/r7/cards/mine_15","action":"info:Этап 16. Найдите древний ключ. Сначала завершите предыдущий этап."},{"text":"Назад","image":"textures/r7/cards/mine_16","action":"open:home"},{"text":"Опыт шахтёра","image":"textures/r7/cards/mine_17","action":"refresh","meter":"mine"}]},"daily":{"title":"[R7:daily] Ежедневные награды","body":"День  {day} / 7\nСапфиры  {gems}    •    Монеты  {coins}","buttons":[{"text":"День 1\n{amount}","image":"textures/r7/cards/daily_00","action":"claim","altImage":"textures/r7/cards/daily_00_alt","day":1,"amount":25000,"reward":"coins"},{"text":"День 2\n{amount}","image":"textures/r7/cards/daily_01","action":"info:Награда откроется в день 2.","day":2,"amount":10,"reward":"balance"},{"text":"День 3\n{amount}","image":"textures/r7/cards/daily_02","action":"info:Награда откроется в день 3.","day":3,"amount":50000,"reward":"coins"},{"text":"День 4\n{amount}","image":"textures/r7/cards/daily_03","action":"info:Награда откроется в день 4.","day":4,"amount":25,"reward":"gems"},{"text":"День 5\n{amount}","image":"textures/r7/cards/daily_04","action":"info:Награда откроется в день 5.","day":5,"amount":25,"reward":"balance"},{"text":"День 6\n{amount}","image":"textures/r7/cards/daily_05","action":"info:Награда откроется в день 6.","day":6,"amount":15,"reward":"coins"},{"text":"День 7\n{amount}","image":"textures/r7/cards/daily_06","action":"info:Награда откроется в день 7.","day":7,"amount":1,"reward":"keys"},{"text":"Забрать награду","image":"textures/r7/cards/daily_07","action":"all"},{"text":"Назад","image":"textures/r7/cards/daily_08","action":"open:home"}]},"clan":{"title":"[R7:clan] Клан «Аврора»","body":"Уровень 4    /    Состав  6 из 25\nКазна  1 725 000    •    Очки  7\nPvP выкл.    •    Тег включён","buttons":[{"text":"Участники","image":"textures/r7/cards/clan_00","action":"info:В сети 3 из 6 участников. Лидер — Север."},{"text":"Точки клана","image":"textures/r7/cards/clan_01","action":"info:Главная база • 245, 68, −310."},{"text":"Казна","image":"textures/r7/cards/clan_02","action":"info:На счету 1 725 000 монет."},{"text":"Прокачка","image":"textures/r7/cards/clan_03","action":"info:Следующий уровень — 5. Не хватает 3 очков."},{"text":"Все кланы","image":"textures/r7/cards/clan_04","action":"info:Аврора  •  Маяк  •  Риф  •  Пламя"},{"text":"Управление","image":"textures/r7/cards/clan_05","action":"info:Демо управления. Здесь можно открыть меню прав, тегов и заявок."},{"text":"Назад","image":"textures/r7/cards/clan_06","action":"open:home"}]},"vote":{"title":"[R7:vote] Голосование за событие","body":"До итогов  13:34         Голосов  88       Вес голоса  5\nСейчас   •   Осада крепости     /     Верхний мир","buttons":[{"text":"Выбрать  11","image":"textures/r7/cards/vote_00","action":"vote","altImage":"textures/r7/cards/vote_00_alt","altText":"Твой выбор  11"},{"text":"Выбрать  16","image":"textures/r7/cards/vote_01","action":"vote","altImage":"textures/r7/cards/vote_01_alt","altText":"Твой выбор  16"},{"text":"Выбрать  4","image":"textures/r7/cards/vote_02","action":"vote","altImage":"textures/r7/cards/vote_02_alt","altText":"Твой выбор  4"},{"text":"Выбрать  27","image":"textures/r7/cards/vote_03","action":"vote","altImage":"textures/r7/cards/vote_03_alt","altText":"Твой выбор  27","selected":true},{"text":"Выбрать  8","image":"textures/r7/cards/vote_04","action":"vote","altImage":"textures/r7/cards/vote_04_alt","altText":"Твой выбор  8"},{"text":"Выбрать  22","image":"textures/r7/cards/vote_05","action":"vote","altImage":"textures/r7/cards/vote_05_alt","altText":"Твой выбор  22"},{"text":"Назад","image":"textures/r7/cards/vote_06","action":"open:home"}]},"style":{"title":"[R7:style] Персонализация","body":"Звезда  4    •    Бонус голосов  +4\nПремиум активен","buttons":[{"text":"Звук при убийстве\nГром","image":"textures/r7/cards/style_00","action":"toggle","altImage":"textures/r7/cards/style_00_alt","altText":"Звук при убийстве\nВыключено"},{"text":"Звук при крите\nВсплеск","image":"textures/r7/cards/style_01","action":"toggle","altImage":"textures/r7/cards/style_01_alt","altText":"Звук при крите\nВыключено"},{"text":"Звук при смерти\nВыключено","image":"textures/r7/cards/style_02","action":"toggle","altImage":"textures/r7/cards/style_02_alt","altText":"Звук при смерти\nКолокол"},{"text":"Частицы крита\nКапли воды","image":"textures/r7/cards/style_03","action":"toggle","altImage":"textures/r7/cards/style_03_alt","altText":"Частицы крита\nВыключено"},{"text":"Цвет никнейма\nЗелёный","image":"textures/r7/cards/style_04","action":"toggle","altImage":"textures/r7/cards/style_04_alt","altText":"Цвет никнейма\nВыключено"},{"text":"Скин ловушки\nБирюзовый","image":"textures/r7/cards/style_05","action":"toggle","altImage":"textures/r7/cards/style_05_alt","altText":"Скин ловушки\nВыключено"},{"text":"Скин стана\nФиолетовый","image":"textures/r7/cards/style_06","action":"toggle","altImage":"textures/r7/cards/style_06_alt","altText":"Скин стана\nВыключено"},{"text":"Эффект телепорта\nЗвёздная пыль","image":"textures/r7/cards/style_07","action":"toggle","altImage":"textures/r7/cards/style_07_alt","altText":"Эффект телепорта\nВыключено"},{"text":"Эффект убийства\nВыключено","image":"textures/r7/cards/style_08","action":"toggle","altImage":"textures/r7/cards/style_08_alt","altText":"Эффект убийства\nИскры"},{"text":"Эффект смерти\nТуман","image":"textures/r7/cards/style_09","action":"toggle","altImage":"textures/r7/cards/style_09_alt","altText":"Эффект смерти\nВыключено"},{"text":"Назад","image":"textures/r7/cards/style_10","action":"open:home"}]},"shop":{"title":"[R7:shop] Магазин фрагментов","body":"Фрагменты   {balance}\nВыберите товар","buttons":[{"text":"Ключ от контейнера\n{cost} фрагм.","image":"textures/r7/cards/shop_00","action":"info:Покупка в R7","sku":"container","cost":150},{"text":"Ключ ресурсов\n{cost} фрагм.","image":"textures/r7/cards/shop_01","action":"info:Покупка в R7","sku":"resources","cost":120},{"text":"Оружейный ключ\n{cost} фрагм.","image":"textures/r7/cards/shop_02","action":"info:Покупка в R7","sku":"weapon","cost":140},{"text":"Ключ сфер\n{cost} фрагм.","image":"textures/r7/cards/shop_03","action":"info:Покупка в R7","sku":"spheres","cost":350},{"text":"Сапфиры ×100\n{cost} фрагм.","image":"textures/r7/cards/shop_04","action":"info:Покупка в R7","sku":"sapphire","cost":250},{"text":"Монеты ×50\n{cost} фрагм.","image":"textures/r7/cards/shop_05","action":"info:Покупка в R7","sku":"coins","cost":400},{"text":"Яйцо дракона\n{cost} фрагм.","image":"textures/r7/cards/shop_06","action":"info:Покупка в R7","sku":"egg","cost":900},{"text":"Назад","image":"textures/r7/cards/shop_07","action":"open:pass"}]}},"art":{"pass":[{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"ready","icon":"shard","alt":"taken"},{"style":"ready","icon":"gem","alt":"taken"},{"style":"ready","icon":"shard","alt":"taken"},{"style":"ready","icon":"shard","alt":"taken"},{"style":"next","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"key"},{"style":"plain","icon":"left"},{"style":"flat","icon":""},{"style":"plain","icon":"shard"},{"style":"primary","icon":"gift"},{"style":"plain","icon":"right"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"pass1":[{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"gem"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"shard"},{"style":"taken","icon":"key"},{"style":"plain","icon":"left"},{"style":"flat","icon":""},{"style":"plain","icon":"shard"},{"style":"primary","icon":"gift"},{"style":"plain","icon":"right"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"pass3":[{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"gem"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"key"},{"style":"plain","icon":"left"},{"style":"flat","icon":""},{"style":"plain","icon":"shard"},{"style":"primary","icon":"gift"},{"style":"plain","icon":"right"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"pass4":[{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"gem"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"key"},{"style":"plain","icon":"left"},{"style":"flat","icon":""},{"style":"plain","icon":"shard"},{"style":"primary","icon":"gift"},{"style":"plain","icon":"right"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"pass5":[{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"gem"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"shard"},{"style":"locked","icon":"key"},{"style":"plain","icon":"left"},{"style":"flat","icon":""},{"style":"plain","icon":"shard"},{"style":"primary","icon":"gift"},{"style":"plain","icon":"right"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"mine":[{"style":"taken","icon":"leaf"},{"style":"taken","icon":"wing"},{"style":"taken","icon":"flask"},{"style":"taken","icon":"forge"},{"style":"taken","icon":"leaf"},{"style":"taken","icon":"anvil"},{"style":"ready","icon":"fire"},{"style":"locked","icon":"emerald"},{"style":"locked","icon":"key"},{"style":"locked","icon":"wing"},{"style":"locked","icon":"flask"},{"style":"locked","icon":"leaf"},{"style":"locked","icon":"anvil"},{"style":"locked","icon":"fire"},{"style":"locked","icon":"emerald"},{"style":"locked","icon":"key"},{"style":"nav","icon":"back"},{"style":"flat","icon":""}],"daily":[{"style":"ready","icon":"gold","alt":"taken"},{"style":"locked","icon":"flask"},{"style":"locked","icon":"gold"},{"style":"locked","icon":"gem"},{"style":"locked","icon":"flask"},{"style":"locked","icon":"coins"},{"style":"locked","icon":"key"},{"style":"primary","icon":""},{"style":"nav","icon":"back"}],"clan":[{"style":"tile","icon":"helm"},{"style":"tile","icon":"home"},{"style":"tile","icon":"coins"},{"style":"tile","icon":"gem"},{"style":"plain","icon":""},{"style":"primary","icon":""},{"style":"nav","icon":"back"}],"vote":[{"style":"option","icon":"crate","alt":"voted"},{"style":"option","icon":"mask","alt":"voted"},{"style":"option","icon":"eye","alt":"voted"},{"style":"option","icon":"tower","alt":"voted"},{"style":"option","icon":"sun","alt":"voted"},{"style":"option","icon":"chest","alt":"voted"},{"style":"nav","icon":"back"}],"style":[{"style":"on","icon":"sword","alt":"off"},{"style":"on","icon":"disc","alt":"off"},{"style":"off","icon":"skull","alt":"on"},{"style":"on","icon":"star","alt":"off"},{"style":"on","icon":"tag","alt":"off"},{"style":"on","icon":"ice","alt":"off"},{"style":"on","icon":"box","alt":"off"},{"style":"on","icon":"pearl","alt":"off"},{"style":"off","icon":"heart","alt":"on"},{"style":"on","icon":"skull","alt":"off"},{"style":"nav","icon":"back"}],"shop":[{"style":"afford","icon":"key_blue"},{"style":"afford","icon":"key_green"},{"style":"afford","icon":"key_red"},{"style":"costly","icon":"key"},{"style":"afford","icon":"gem"},{"style":"costly","icon":"coins"},{"style":"special","icon":"egg"},{"style":"nav","icon":"back"}]},"theme":{"color":"#b91d3a","paper":"#e4dfd5","night":"#19152f","accent":"#ffbd46","scale":1,"version":3,"progress":{"pass":73,"mine":81},"voteNames":["Небесный груз","Хранитель","Разлом","Осада крепости","Сердце солнца","Тайник"]},"extra":[]};
+const el=id=>document.getElementById(id);
+const copy=o=>JSON.parse(JSON.stringify(o));
+let project=readProject(typeof initial==='undefined'?null:initial),current='pass',index=3,editing=false,states={};
+project.theme.version=Math.min(65535,project.theme.version+1);
+let profile=firstProfile(project);
+const profileFields=['level','claimedThrough','balance','goal','xp','mineXp'];
+const resetProfile=()=>{profile=firstProfile(project);states={};};
+function syncProfile(){
+ const p=project.data.home.live,k=group(current);
+ for(const key of profileFields)el(key).value=p[key];
+ const value=k==='mine'?p.mineXp/p.mineGoal:p.xp/p.goal;
+ el('progress').value=Math.round(value*100);el('percent').textContent=el('progress').value+'%';
+}
+const swatches=['color','paper','night','accent'];
+const palettes={ruby:swatches.map(key=>defaultTheme[key]),ocean:['#09666c','#e1ecdf','#0e2837','#51dcda'],iris:['#64369a','#ebe4f3','#1f153c','#c7a2ff'],amber:['#9c4028','#f1dfbd','#2f1926','#ff974a']};
+const f=()=>project.data[current],button=()=>f().buttons[index],style=()=>project.art[current][index];
+const state=()=>states[current]??=new Set(f().buttons.map((b,i)=>b.selected?i:-1).filter(i=>i>=0));
+function notice(title,text){el('buy').hidden=true;el('buy').onclick=null;el('msgtitle').textContent=title;el('msgbody').textContent=text;el('message').showModal();}
+function paint(canvas,a){
+ canvas.width=a.w;canvas.height=a.h;
+ canvas.getContext('2d').putImageData(new ImageData(a.data,a.w,a.h),0,0);
+}
+function option(select,label,value){select.add(new Option(label,value));}
+function saveAs(name,data){
+ const href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+ const a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),10000);
+}
+function refreshPaint(){
+ paint(el('view'),compose(project,current,state(),profile));
+ el('screen').textContent=formatR7(f().title.slice(marker(current).length),profile);
+}
+function actionText(action){
+ if(action.startsWith('open:'))return 'Открывает раздел '+action.slice(5);
+ if(action.startsWith('info:'))return 'Показывает описание';
+ return ({vote:'Выбирает один вариант',toggle:'Переключает два состояния',claim:'Отмечает награду полученной',all:'Отмечает все доступные награды',refresh:'Обновляет форму',close:'Закрывает форму'})[action]||action;
+}
+function inspector(){
+ const b=button(),ic=style().icon,k=group(current);
+ el('idx').textContent='№ '+index;el('which').value=index;el('act').textContent=actionText(b.action);
+ el('txtBlock').hidden=!project.layout[current][index].box;el('text').value=b.text;
+ el('altBlock').hidden=b.altText==null;el('alt').value=b.altText||'';
+ el('iconBlock').hidden=!symbols.includes(ic)||k==='vote'&&index===3;
+ el('icon').value=ic;
+ el('voteBlock').hidden=k!=='vote'||index>5;el('voteName').value=project.theme.voteNames[index]||'';
+ el('rewardBlock').hidden=!b.reward;el('reward').value=b.reward||'';el('amount').value=b.amount||'';
+ el('costBlock').hidden=!b.sku;el('cost').value=b.cost||'';
+ if(b.reward||b.sku||b.meter)el('act').textContent=b.reward?'Сервер проверяет доступность перед начислением.':b.sku?'Покупка после подтверждения.':'Заполнение вычисляется по опыту игрока.';
+ el('infoBlock').hidden=!!b.reward||!!b.sku||!b.action.startsWith('info:');el('info').value=b.action.slice(5);
+}
+function hotspots(){
+ const hits=el('hits');hits.replaceChildren();
+ function hot(rect,title,i){
+  const [x,y,w,h]=rect,node=document.createElement('button');
+  node.className='hit'+(editing&&i===index?' selected':'');
+  node.setAttribute('aria-label',title);node.title=title;
+  Object.assign(node.style,{left:x/4+'%',top:y/2.38+'%',width:w/4+'%',height:h/2.38+'%'});
+  node.onclick=()=>press(i);hits.append(node);
+ }
+ project.layout[current].forEach((v,i)=>hot(v.rect,formatR7(f().buttons[i].text,profile,f().buttons[i]),i));hot([370,6,22,21],'Закрыть',-1);
+}
+function openScreen(id,n=0){
+ current=id;index=n;const k=group(id),t=project.theme;
+ for(const tab of el('tabs').children)tab.classList.toggle('on',tab.dataset.id===k);
+ el('pages').hidden=k!=='pass';el('pages').value=id;
+ el('play').classList.toggle('on',!editing);el('edit').classList.toggle('on',editing);
+ el('tag').textContent=marker(id);el('title').value=f().title.slice(marker(id).length);el('body').value=f().body;
+ el('progressBlock').hidden=!(k in t.progress);
+ syncProfile();
+ el('which').replaceChildren();f().buttons.forEach((b,i)=>option(el('which'),i+'  ·  '+b.text.replace(/\n/g,'  /  '),i));
+ el('version').value=t.version;el('scale').value=t.scale;swatches.forEach(key=>el(key).value=t[key]);
+ el('status').textContent=editing?'Выберите карточку на макете и измените её свойства.':'Нажмите кнопку на макете. Для выбора карточки без запуска действия включите «Правка».';
+ refreshPaint();hotspots();inspector();
+}
+function press(i){
+ if(i<0){notice('Закрытие формы','В игре крестик закроет окно. Для перехода к другому меню используйте вкладки.');return;}
+ index=i;inspector();
+ if(editing){hotspots();el('status').textContent='Выбрана кнопка № '+i+'   /   '+actionText(button().action);return;}
+ const item=button(),a=item.action,active=state();
+ const claim=(b,j,id)=>{
+  if(!b.reward||statusFor(b,profile)!=='ready')return false;
+  profile[b.reward]+=b.amount;
+  if(b.tier)profile.claims.add(b.tier);else profile.daily=true;
+  if(id===current)active.add(j);return true;
+ };
+ if(item.reward||a==='all'){
+  let n=0;
+  if(item.reward)n=Number(claim(item,i,current));
+  else for(const [id,screen] of Object.entries(project.data))if(group(id)===group(current))screen.buttons.forEach((b,j)=>{if(claim(b,j,id))n++;});
+  el('status').textContent=(n?'Получено наград — '+n:'Нет доступных наград')+'   /   Фрагменты '+profile.balance+'   •   Сапфиры '+profile.gems+'   •   Ключи '+profile.keys+'   •   Монеты '+profile.coins;
+  refreshPaint();return;
+ }
+ if(item.sku){
+  if(profile.balance<item.cost)return notice('Мало фрагментов','Не хватает '+(item.cost-profile.balance)+'.');
+  notice('Подтвердить покупку',formatR7(item.text,profile,item)+'\nПосле покупки останется '+(profile.balance-item.cost)+'.');
+  el('buy').hidden=false;el('buy').onclick=()=>{
+   el('buy').onclick=null;profile.balance-=item.cost;
+   profile.inventory[item.sku]=(profile.inventory[item.sku]||0)+1;
+   el('message').close();el('status').textContent='Куплено в проверке • '+item.sku+' × '+profile.inventory[item.sku];refreshPaint();
+  };return;
+ }
+ if(a==='close')return notice('Закрытие формы','В игре окно закроется.');
+ if(a.startsWith('open:')){
+  const id=a.slice(5);
+  if(id==='home')notice('Оглавление','В игре откроется обычный список разделов. В редакторе их можно выбрать сверху.');
+  else openScreen(id);
+  return;
+ }
+ if(a.startsWith('info:')){notice('Подробности',formatR7(a.slice(5),profile,item));return;}
+ if(a==='toggle'){if(active.has(i))active.delete(i);else active.add(i);}
+ if(a==='vote'){active.clear();active.add(i);}
+ if(a==='claim')active.add(i);
+ if(a==='all')f().buttons.forEach((b,n)=>{if(b.action==='claim')active.add(n);});
+ el('status').textContent='Кнопка № '+i+'   /   '+actionText(a)+'. Данные изменены только для проверки.';refreshPaint();
+}
+function exportPack(onlyRP){
+ try{
+   const t=project.theme;
+   if(!Number.isInteger(t.version)||t.version<1||t.version>65535)throw Error('Укажите номер сборки от 1 до 65535.');
+   const files=resources(project);verify(project,files);const pack=zip(files);
+   if(onlyRP){saveAs('R7.mcpack',pack);return;}
+   const data=pretty(project.data);
+   const bp=copy(behavior);
+   const meta=JSON.parse(bp['manifest.json']);
+   meta.header.version=[1,0,t.version];meta.modules.forEach(m=>m.version=meta.header.version);
+   bp['manifest.json']=pretty(meta);bp['scripts/screens.js']='export default '+data.trim()+';\n';bp['pack_icon.png']=files['pack_icon.png'];
+   const out={'R7.mcpack':pack,'screens.json':data,'R7.project.json':saveProject(),
+    'R7-BDS.mcaddon':zip({'R7.mcpack':pack,'R7-BP.mcpack':zip(bp)}),
+    'BDS/world_resource_packs.example.json':pretty([{pack_id:packId,version:meta.header.version}]),
+    'BDS/world_behavior_packs.example.json':pretty([{pack_id:meta.header.uuid,version:meta.header.version}]),
+    'README.txt':'Версия 1.0.'+t.version+'\nPMMP / Nukkit — установите R7Demo версии 2 из базового комплекта. Замените R7.mcpack и screens.json в каталоге данных плагина.\nBDS — каталоги RP и BDS/BP. Добавьте записи из файлов example в массивы паков вашего мира, сохранив остальные записи.\nДля одиночного мира импортируйте R7-BDS.mcaddon, активируйте оба пака и используйте часы по блоку.\nПроект для редактора — R7.project.json. Игра его не читает.'};
+   for(const [path,bytes] of Object.entries(bp))out['BDS/BP/'+path]=bytes;
+   for(const [path,bytes] of Object.entries(files))out['RP/'+path]=bytes;
+   saveAs('R7-1.0.'+t.version+'.zip',zip(out));el('status').textContent='Комплект собран. Перед следующим обновлением увеличьте номер версии.';
+ }catch(e){notice('Проверьте настройки',String(e.message));}
+}
+function saveProject(){return pretty(exportProject(project));}
+async function restore(file){
+ if(!file)return;
+ try{
+  if(file.size>1500000)throw Error('Проект больше 1,5 МБ.');
+  const p=readProject(JSON.parse(await file.text()));
+  verify(p,resources(p));project=p;resetProfile();makeTabs();openScreen('pass',3);
+ }catch(e){notice('Не удалось открыть проект',String(e.message));}
+}
+function updateHome(p){p.data.home.buttons.forEach(b=>{if(b.action.startsWith('open:')){const id=b.action.slice(5);if(id===current)b.text=p.data[id].title.slice(marker(id).length);}});}
+paint(el('logo'),logo());
+function makeTabs(){
+ el('tabs').replaceChildren();
+ screenIds(project).forEach((id,i)=>{
+ const tab=document.createElement('button'),icon=document.createElement('canvas');tab.dataset.id=id;
+ paint(icon,sprite(['flag','pick','gift','shield','clock','star','shard'][i]||'star'));
+ tab.append(icon,['Пропуск','Шахта','Награды','Клан','События','Стиль','Магазин'][i]||id);tab.onclick=()=>openScreen(id);
+ el('tabs').append(tab);
+ });
+}
+makeTabs();
+for(let i=1;i<=5;i++)option(el('pages'),i+' / 5',i===2?'pass':'pass'+i);
+const iconNames=['Фрагменты','Подарок','Сапфир','Золото','Монеты','Ключ','Голубой ключ','Зелёный ключ','Розовый ключ','Клевер','Сапог','Зелье','Печь','Наковальня','Огонь','Изумруд','Шлем','Дом','Меч','Пластинка','Череп','Звезда','Бирка','Лёд','Куб','Жемчужина','Сердце','Яйцо','Герб','Кирка','Щит','Часы','Ящик','Маска','Глаз','Башня','Солнце','Сундук'];
+symbols.forEach((s,i)=>option(el('icon'),iconNames[i],s));
+el('pages').onchange=e=>openScreen(e.target.value);el('which').onchange=e=>{editing=true;openScreen(current,+e.target.value);};
+el('edit').onclick=()=>{editing=true;openScreen(current,index);};
+el('play').onclick=()=>{editing=false;openScreen(current,index);};
+el('reset').onclick=()=>{resetProfile();openScreen(current,index);};
+el('save').onclick=()=>saveAs('R7.project.json',saveProject());
+el('import').onchange=e=>{restore(e.target.files[0]);e.target.value='';};
+el('export').onclick=()=>exportPack(false);el('pack').onclick=()=>exportPack(true);
+el('shot').onclick=()=>saveAs('R7-'+current+'.png',png(preview(project,current,4,state(),profile)));
+el('palette').onchange=e=>{if(e.target.value){swatches.forEach((key,i)=>project.theme[key]=palettes[e.target.value][i]);e.target.value='';openScreen(current,index);}};
+swatches.forEach(key=>el(key).oninput=e=>{project.theme[key]=e.target.value;refreshPaint();});
+el('version').oninput=e=>project.theme.version=Number(e.target.value);
+el('scale').onchange=e=>project.theme.scale=Number(e.target.value);
+el('title').oninput=e=>{f().title=marker(current)+e.target.value;updateHome(project);refreshPaint();};
+el('body').oninput=e=>{f().body=e.target.value;refreshPaint();};
+for(const key of profileFields)el(key).onchange=e=>{
+ const p=project.data.home.live;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,Math.round(Number(v)||0)));
+ p[key]=clamp(e.target.value,['level','goal'].includes(key)?1:0,key==='balance'?1e9:key==='level'?50:1e6);
+ p.claimedThrough=Math.min(p.claimedThrough,p.level);
+ p.xp=Math.min(p.xp,p.goal);p.mineXp=Math.min(p.mineXp,p.mineGoal);resetProfile();syncProfile();refreshPaint();
+};
+el('progress').oninput=e=>{
+ const p=project.data.home.live,mine=group(current)==='mine';
+ p[mine?'mineXp':'xp']=Math.round((mine?p.mineGoal:p.goal)*Number(e.target.value)/100);
+ resetProfile();syncProfile();refreshPaint();
+};
+el('reward').onchange=e=>{button().reward=e.target.value;resetProfile();refreshPaint();};
+for(const key of ['amount','cost'])el(key).onchange=e=>{button()[key]=Math.max(1,Math.min(1000000,Math.round(+e.target.value||1)));e.target.value=button()[key];resetProfile();refreshPaint();};
+el('icon').onchange=e=>{style().icon=e.target.value;if(button().tier)button().icon=e.target.value;refreshPaint();};
+el('text').oninput=e=>{button().text=e.target.value;el('which').options[index].text=index+'  ·  '+button().text.replace(/\n/g,'  /  ');refreshPaint();hotspots();};
+el('alt').oninput=e=>{button().altText=e.target.value;refreshPaint();};
+el('info').oninput=e=>{button().action='info:'+e.target.value;};
+el('voteName').oninput=e=>{project.theme.voteNames[index]=e.target.value;refreshPaint();};
+openScreen('pass',3);
+
+</script></body>
+</html>

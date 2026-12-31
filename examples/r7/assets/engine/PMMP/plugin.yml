@@ -1,0 +1,21 @@
+name: R7Demo
+main: RubySeven\Main
+version: 2.0.0
+api: 5.0.0
+description: "Меню R7 с персональным прогрессом для Bedrock"
+commands:
+  r7:
+    description: "Открыть меню R7"
+    usage: "/r7 [экран]"
+    permission: r7.demo
+  r7xp:
+    description: "Добавить опыт R7 себе или игроку в сети"
+    usage: "/r7xp <1–100000> [игрок]"
+    permission: r7.admin
+permissions:
+  r7.demo:
+    description: "Доступ к меню R7"
+    default: true
+  r7.admin:
+    description: "Добавление опыта R7"
+    default: op

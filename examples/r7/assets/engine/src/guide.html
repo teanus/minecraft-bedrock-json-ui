@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рубин • Установка и настройка JSON UI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ea;color:#282332;font:16px/1.57 'Segoe UI',Arial,sans-serif}header{background:#211c31;color:#fff8ec;border-top:6px solid #bb2145}header div,main{max-width:1020px;margin:0 auto;padding:30px 4%}header small{color:#ffd485;letter-spacing:.17em;font-weight:700}h1{font-size:clamp(27px,5vw,44px);margin:8px 0;line-height:1.15}header p{margin:15px 0;color:#e2d9e8}a{color:#a21b3c;text-underline-offset:3px}nav{display:flex;gap:8px 15px;flex-wrap:wrap;font-size:14px}nav a{color:#ffd485}h2{font-size:26px;margin:36px 0 11px;line-height:1.15}h3{font-size:19px;color:#84223e;margin:21px 0 8px}p,ol,ul{margin:10px 0 13px}li{margin:5px 0}main{padding-top:0;padding-bottom:52px}section{padding-top:1px}code,pre{font:14px/1.5 Consolas,monospace}code{padding:2px 4px;background:#e9e2d5;overflow-wrap:anywhere;border-radius:3px}pre{white-space:pre-wrap;background:#242035;color:#fff6db;border-radius:8px;padding:16px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fffdf8}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid #e2dbce;vertical-align:top}th{background:#383147;color:white}aside{margin:16px 0;border-left:4px solid #bb2145;background:#fffbf3;padding:12px 16px}.pic{display:block;width:100%;image-rendering:pixelated}figure{margin:20px 0}figcaption{color:#665d6d;font-size:14px;margin-top:8px}details{border-bottom:1px solid #d2c9bc;padding:12px 0}summary{font-weight:600;cursor:pointer}summary::marker{color:#af1d42}footer{margin-top:36px;border-top:1px solid #c9beb3;font-size:14px;padding-top:18px;color:#605467}
+@media(max-width:550px){td,th{padding:7px;font-size:13px}code{font-size:12px}ol,ul{padding-left:22px}body{font-size:15px}}
+@media print{header{background:white;color:black}header p,header small{color:#333}nav{display:none}pre{color:#222;background:#eee}h2,h3{break-after:avoid}tr,figure,pre{break-inside:avoid}}
+</style></head><body>
+<header><div><small>R7 &nbsp; / &nbsp; MINECRAFT BEDROCK</small>
+<h1>Рубин / R7 v2</h1>
+<p>Как запустить формы на своём сервере, изменить оформление и связать кнопки с игровой логикой.</p>
+<nav><a href="#demo">Проверка</a><a href="#pmmp">PMMP</a><a href="#nukkit">Nukkit</a><a href="#bds">BDS</a><a href="#edit">Редактор</a><a href="#code">Код</a><a href="#errors">Диагностика</a></nav>
+</div></header>
+<main><section id="demo"><h2>Сначала откройте одно меню</h2>
+<p>Распакуйте <b>R7-Kit.zip</b>. Дважды нажмите <code>R7-Studio.html</code> и откройте его в современном браузере. Всё работает локально. В режиме «Проверка» нажмите «Забрать всё», затем «Магазин». Вернитесь стрелкой. В базовом проекте на второй странице после сбора зелёными будут семь карточек. Сбросьте нажатия, чтобы вернуть исходный вид.</p>
+<figure><img class="pic" src="__PASS__" alt="Превью второй страницы боевого пропуска"><figcaption>Превью редактора. В игре текст отрисовывает Bedrock своим шрифтом. Точные интервалы зависят от клиента и масштаба интерфейса.</figcaption></figure>
+<p><b>Что установлено в комплекте.</b> Один ресурс-пак <code>R7.mcpack</code> задаёт вид форм на клиенте. На сервер ставится один адаптер из трёх. Он отправляет стандартную форму с заголовком, описанием, подписями и путями к картинкам, затем принимает индекс нажатой кнопки. Содержание разделов находится в <code>screens.json</code>.</p>
+<aside><b>В R7 v2 каждый игрок получает личный профиль.</b> Опыт, награды, покупки, переключатели и выбор события сохраняются между входами. Кошелёк и инвентарь виртуальные. Клан, цели шахты, счётчики голосов, таймер и визуальные эффекты служат примерами для подключения своей игровой логики.</aside>
+<h3>Проверка на новом профиле</h3>
+<ol><li>В <code>/r7 pass</code> откройте уровень 14. Число фрагментов должно вырасти с 325 до 342. Второй клик не добавит награду повторно.</li>
+<li>Нажмите «Забрать всё». При стандартных настройках получится 378 фрагментов и 40 сапфиров. Вернитесь в оглавление, чтобы увидеть кошелёк.</li>
+<li>В магазине подтвердите покупку ключа от контейнера за 150 фрагментов. Останется 228. Отмена второй покупки сохранит эту сумму.</li>
+<li>В выживании добудьте 13 блоков. Новый профиль перейдёт с 17-го на 18-й уровень, в начале нового уровня будет 65 XP. Заново откройте пропуск и проверьте разблокировку. На PMMP оператор может вместо этого выполнить <code>/r7xp 1300</code>.</li>
+<li>Заберите ежедневную награду и перезайдите. До смены даты UTC повторная выдача недоступна. После седьмой награды следующий день начнёт новый цикл.</li></ol>
+<p>Профили хранятся у каждого сервера отдельно. PMMP использует SQLite, Nukkit — файлы по UUID, BDS — динамическое свойство игрока. Перенос прогресса между платформами потребует отдельной миграции.</p>
+<p>Начальное оглавление и окно подробностей используют штатный стиль Bedrock. Переход в один из семи разделов включает разметку R7. Обычные формы без меток R7 должны сохранить стандартный вид.</p>
+<table><tr><th>Ключ</th><th>Экран</th><th>Что проверить</th></tr>
+<tr><td>pass</td><td>Боевой пропуск</td><td>Листание 5 страниц, выбор карточки и сбор доступных наград всех страниц.</td></tr>
+<tr><td>mine</td><td>Задания шахтёра</td><td>16 этапов. Нижний ряд идёт справа налево.</td></tr>
+<tr><td>daily</td><td>Ежедневные награды</td><td>Семь дней. Первая награда доступна при входе. Сбор через карточку или нижнюю кнопку.</td></tr>
+<tr><td>clan</td><td>Клан</td><td>Участники, точки, казна, прокачка, список кланов и управление.</td></tr>
+<tr><td>vote</td><td>Голосование</td><td>Зелёная отметка переходит на одно из шести событий.</td></tr>
+<tr><td>style</td><td>Персонализация</td><td>Десять независимых переключателей с двумя вариантами текста и фона.</td></tr>
+<tr><td>shop</td><td>Магазин фрагментов</td><td>Семь карточек, проверка баланса, подтверждение покупки и кнопка возврата к пропуску.</td></tr></table>
+</section>
+<h2>Установка</h2><p>Примеры рассчитаны на Bedrock с поддержкой JSON UI и версии паков от 1.21.90. Условия запуска конкретного ядра проверьте отдельно. Для первой проверки используйте тестовый мир. Остановите сервер перед копированием. Сохраните копии изменяемых конфигураций и мира.</p>
+<section id="pmmp"><h3>PocketMine-MP 5</h3><ol>
+<li>Поместите <code>PMMP/R7Demo.phar</code> в <code>plugins/</code>. FormAPI не требуется.</li>
+<li>Скопируйте <code>R7.mcpack</code> в <code>resource_packs/</code>. В файле <code>resource_packs/resource_packs.yml</code> добавьте имя в начало существующего списка. Остальные записи сохраните.</li></ol>
+<pre>resource_stack:
+  - R7.mcpack</pre>
+<p>Запустите сервер, примите пак на клиенте и введите <code>/r7 pass</code>. Оглавление открывается через <code>/r7</code>. Право <code>r7.demo</code> выдано всем игрокам по умолчанию. Для следующих правок используйте файл в папке данных, обычно <code>plugin_data/R7Demo/screens.json</code>. Плагин создаёт его при первом запуске. При обновлении замените этот каталог на новый <code>screens.json</code> из сборки. Смена PHAR сохраняет прежнюю конфигурацию. Для архива R7-release.zip готовые файлы уже разложены относительно корня сервера в папке PMMP.</p></section>
+<section id="nukkit"><h3>Cloudburst Nukkit · API 1.1.0 · Java 17</h3>
+<p>Поместите <code>Nukkit/R7Demo.jar</code> в <code>plugins/</code>, а <code>R7.mcpack</code> в <code>resource_packs/</code>. Запустите сервер. Примите пак и введите <code>/r7 style</code>. Право <code>r7demo.open</code> по умолчанию есть у игроков. Рабочую конфигурацию <code>screens.json</code> установите в <code>plugins/R7Demo/screens.json</code>. В R7-release.zip файлы уже разложены относительно корня сервера в папке Nukkit. Для других форков Nukkit совместимость нужно проверять отдельно.</p></section>
+<section id="bds"><h3>Официальный Bedrock Dedicated Server</h3>
+<p>Используются стабильные модули <code>@minecraft/server</code> и <code>@minecraft/server-ui</code> версии 2.0.0. Для запуска выберите папки из архива.</p>
+<ol><li>Скопируйте <code>RP/</code> в <code>resource_packs/R7_RP/</code>, а <code>BDS/BP/</code> в <code>behavior_packs/R7_BP/</code>. В каждой папке должен сразу лежать свой <code>manifest.json</code>.</li>
+<li>Посмотрите <code>level-name</code> в <code>server.properties</code>. В папке <code>worlds/&lt;имя мира&gt;/</code> откройте или создайте два файла списков. В архиве есть готовые образцы в <code>BDS/</code> с суффиксом <code>.example.json</code>. Сохраните остальные записи в массивах.</li></ol>
+<p><code>world_resource_packs.json</code></p>
+<pre>[{"pack_id":"97d69eea-cdec-4b67-ac85-e4e64e72c223","version":[1,0,3]}]</pre>
+<p><code>world_behavior_packs.json</code></p>
+<pre>[{"pack_id":"042aae69-7d6c-49fb-a902-1b71d4dee734","version":[1,0,3]}]</pre>
+<p>Запустите мир. Используйте <b>часы по блоку</b>, например по сундуку. Пока обработчик активен, он заменяет обычное взаимодействие с блоком при использовании часов. Его можно убрать в конце <code>BP/scripts/main.js</code>. Оператор с разрешёнными читами может открыть форму от лица игрока командой <code>/scriptevent r7:open daily</code>. Вместо daily подставьте ключ из таблицы или home.</p>
+<p><b>Одиночный тестовый мир.</b> Откройте файл <code>R7-BDS.mcaddon</code> в Bedrock и активируйте в мире оба импортированных пакета. Затем используйте часы. Не подключайте одновременно две копии одного ресурс-пака.</p>
+</section>
+<section id="edit"><h2>Как изменить оформление</h2>
+<ol><li>Откройте <code>R7-Studio.html</code>. Выберите «Стиль», включите «Правка» и нажмите на первую карточку. Поля справа относятся к выбранной кнопке.</li>
+<li>В первой строке напишите «Звук победы», во второй — «Колокол». В подписи после выбора оставьте первую строку и замените вторую на «Выключено». Выберите значок и переключитесь в «Проверку». Нажмите на карточку дважды.</li>
+<li>Выберите тему «Лагуна» или поменяйте четыре цвета вручную. Редактор меняет текстуру шапки и основных кнопок, панель, фон баннера и шкалу пропуска. Для шахты шкала зелёная. Ползунок меняет стартовый опыт. В игре шкала обновляется при открытии формы.</li>
+<li>Если края уходят за экран, выберите компактный вариант около 300 × 179 вместо 400 × 238. Это единицы игрового интерфейса. Масштаб применяется при экспорте, пропорции превью остаются теми же.</li>
+<li>Сохраните <code>R7.project.json</code> для дальнейшей работы. Перед закрытием скачайте комплект. Редактор хранит изменения в памяти вкладки. Тестовые нажатия в экспорт не попадут.</li></ol>
+<figure><img class="pic" src="__STYLE__" alt="Настройки звука и эффектов в меню персонализации"><figcaption>Кнопка № 0 находится слева сверху. При нажатии плагин переключает пару text / image на altText / altImage.</figcaption></figure>
+<p><b>После экспорта.</b> При каждом изменении пака увеличьте последнюю часть версии. Редактор начинает со следующего номера сборки. При импорте проекта проверьте номер вручную. Для PMMP или Nukkit оставьте установленный плагин и замените <code>R7.mcpack</code> и его рабочий <code>screens.json</code>. Для BDS замените обе папки и версии в списках мира, пользуясь новыми примерами. Перезапустите сервер и переподключитесь. Сохраните свои изменения в коде до замены файлов.</p>
+<aside>Проект редактора содержит палитру, значки и текст. Файл <code>screens.json</code> содержит только серверные данные. Чтобы не потерять ручные правки, храните отдельно исходный проект и внесённые в код изменения. Вкладка «Пропуск» открывает страницу 2, подписи для других страниц редактируются по отдельности.</aside></section>
+<section id="code"><h2>Как работают JSON UI и кнопки</h2>
+<p>Рассмотрим первую кнопку раздела «Персонализация». В <code>screens.json</code> найдите <code>style.buttons[0]</code>. Пример замены целого объекта для существующего слота с тем же значком.</p>
+<pre>{
+  "text": "Звук победы\nКолокол",
+  "image": "textures/r7/cards/style_00",
+  "action": "toggle",
+  "altText": "Звук победы\nВыключено",
+  "altImage": "textures/r7/cards/style_00_alt"
+}</pre>
+<p>Знак <code>\n</code> переносит подпись на следующую строку. Путь пишется без расширения. Файл <code>RP/textures/r7/cards/style_00.png</code> — вся поверхность слота, включая фон и иконку. Подпись приходит с сервера. Для замены PNG вручную сохраните размеры и прозрачность оригинального слота. Короткий текст предпочтителен. Реальный шрифт может занять больше места, чем превью.</p>
+<table><tr><th>Где менять</th><th>Что произойдёт</th></tr>
+<tr><td>screens.json</td><td>Заголовок после служебной метки, текст баннера, подписи, пути к готовым картинкам и действия. Для BDS после изменения общего файла запустите <code>node BDS/sync.mjs</code>.</td></tr>
+<tr><td>RP/ui/server_form.json</td><td>Подключает дополнительную фабрику серверных форм. Метка вроде <code>[R7:style] </code> с пробелом в начале названия позволяет выбрать экран. Сохраняйте одну метку и не вставляйте её в другие заголовки.</td></tr>
+<tr><td>RP/ui/r7/base.json</td><td>Общие обработчики кнопок, подсветка, закрытие окна и привязка текстуры.</td></tr>
+<tr><td>RP/ui/r7/style.json</td><td>Расположение карточек. В <code>items.controls</code> найдите <code>slot_0</code>. Поле <code>offset</code> задаёт X и Y от левого верхнего угла, <code>size</code> — ширину и высоту. Сохраняйте <code>collection_index</code> при перемещении.</td></tr>
+<tr><td>RP/textures/r7/bg/</td><td>Фоны без подписей. Шкалы живут в отдельных слотах. Сервер выбирает картинку из <code>textures/r7/live/</code>.</td></tr>
+<tr><td>src/catalog.js, scenes.js, cards.js, pixel.js</td><td>Исходные данные и координаты, панорамы, карточки, библиотека пиксельных значков. Постоянные подписи событий хранятся в теме. Строка под шахтой задаётся в <code>src/preview.js</code>.</td></tr></table>
+<p>Разметка использует коллекцию <code>form_buttons</code>. Индексы начинаются с нуля. Клиент берёт данные <code>#form_button_text</code> и <code>#form_button_texture</code> по индексу, а нажатие <code>button.form_button_click</code> возвращает этот индекс серверу. Поле <code>action</code> остаётся на сервере. При изменении порядка кнопок синхронизируйте индексы с разметкой.</p>
+<h3>Карта индексов</h3>
+<table><tr><th>Раздел</th><th>Кнопки в порядке передачи</th></tr>
+<tr><td>pass</td><td>0–9 награды, 10 назад по страницам, 11 номер и справка, 12 магазин, 13 забрать все, 14 дальше, 15 оглавление, 16 шкала опыта. Ключи страниц — pass1, pass, pass3, pass4, pass5.</td></tr>
+<tr><td>mine</td><td>0–15 этапы, 16 оглавление, 17 шкала. Этап № 9 имеет индекс 8.</td></tr>
+<tr><td>daily</td><td>0–6 дни, 7 забрать, 8 оглавление.</td></tr>
+<tr><td>clan</td><td>0–3 разделы, 4 список, 5 управление, 6 оглавление.</td></tr>
+<tr><td>vote</td><td>0–5 события, 6 оглавление.</td></tr>
+<tr><td>style</td><td>0–9 параметры по рядам слева направо, 10 оглавление.</td></tr>
+<tr><td>shop</td><td>0–5 товары, 6 особый товар, 7 возврат в пропуск.</td></tr></table>
+<h3>Изменение данных без обновления ресурс-пака</h3>
+<p>В <code>screens.json</code> поле <code>home.live</code> задаёт стартовые параметры. Уровень, XP и баланс существующего профиля уже записаны в хранилище. Для боевого пропуска измените, например, в <code>pass.buttons[3]</code> поля <code>reward</code> на <code>gems</code>, <code>amount</code> на <code>25</code>, <code>icon</code> на <code>gem</code>. Не меняйте номер уровня. После перезагрузки каталога это даст 25 сапфиров за ещё не забранный уровень 14. Значки перечислены в <code>home.live.icons</code>.</p>
+<p>В баннере работают <code>{player}</code>, <code>{level}</code>, <code>{xp}</code>, <code>{goal}</code>, <code>{mineXp}</code>, <code>{mineGoal}</code>, <code>{balance}</code>, <code>{gems}</code>, <code>{keys}</code>, <code>{coins}</code>, <code>{day}</code>. Остаток опыта и число доступных наград дают <code>{remaining}</code> и <code>{available}</code>. В слоте добавляются <code>{tier}</code>, <code>{amount}</code> или <code>{cost}</code> при наличии соответствующего поля. Значение поля <code>reward</code> выбирайте из <code>balance, gems, keys, coins</code>. У товара <code>sku</code> задаёт стабильный код, <code>cost</code> задаёт цену, покупка добавляет одну запись этого товара в личную коллекцию R7.</p>
+<p>Прогресс обновляется с новой формой. Для пропуска сервер выбирает <code>p0…p18</code>, для шахты <code>p0…p20</code>. У каждой из 38 иконок пропуска четыре варианта оформления. Замена значка пропуска, суммы, шаблона подписи или цены в каталоге не требует выпуска нового RP. Новый рисунок, размер и новый экран требуют сборки пака.</p>
+<h3>Создание нового экрана</h3><p>Попробуйте пример «Лагерь» из комплекта. Он добавляет четыре кнопки, новую тему и меняет награду уровня 6. Введите в корне комплекта <code>node build.cjs example.json dist-camp</code>. Установите пак и каталог из <code>dist-camp</code> вместе с адаптером v2. Откройте <code>/r7 camp</code> или выберите «Лагерь» в оглавлении. В BDS используйте <code>/scriptevent r7:open camp</code>.</p>
+<h3>Как подключить свой код</h3>
+<p><code>open:shop</code> переходит в магазин. <code>info:Текст</code> открывает подробности. <code>toggle</code> переключает два состояния. <code>vote</code> выбирает одну карточку, а <code>selected</code> задаёт её начальное состояние. <code>claim</code> служит базовым действием награды. В v2 сервер проверяет номер уровня или день независимо от базового действия. <code>all</code> собирает все доступные уровни пропуска либо награду текущего дня. <code>refresh</code> обновляет форму, <code>close</code> закрывает её. Крестик и отмена работают отдельно.</p>
+<p>Для реальной покупки найдите обработчик своей платформы. На первом шаге по ключу <code>shop</code> и индексу получите серверный ID товара. Проверьте цену, баланс и доступность заново. Запросите подтверждение игрока. Зарегистрируйте покупку с защитой от повторной обработки, спишите валюту и выдайте предмет с учётом ошибок инвентаря. После успешной операции сформируйте меню из нового состояния. Не доверяйте тексту, картинке замка или цене от клиента.</p>
+<ul><li><b>PMMP</b> — <code>PMMP/src/RubySeven/Menu.php</code>, методы <code>form()</code> и <code>choose()</code>. Объект игрока доступен в <code>Main.php</code>. Новые действия также внесите в <code>Catalog.php</code>.</li>
+<li><b>Nukkit</b> — <code>Nukkit/src/r7/Menus.java</code>, методы <code>Session.render()</code> и <code>Session.click()</code>. Для нового действия обновите <code>ACTIONS</code>. Объект игрока доступен в <code>R7Demo.java</code>.</li>
+<li><b>BDS</b> — <code>BDS/BP/scripts/main.js</code>, функции <code>makeForm()</code> и <code>openMenu()</code>. Для вывода меню из другого скрипта этого же пака используйте <code>openMenu(player, "shop")</code>.</li></ul>
+<h3>Пересборка из исходников</h3>
+<p>Из корня распакованного комплекта выполните команды в Node.js 18 или новее. Зависимостей npm нет.</p>
+<pre>node build.cjs
+node check.cjs</pre>
+<p>В каталогах PMMP и Nukkit поставляются базовые плагины. При нестандартной сборке обязательно скопируйте новый screens.json в папку данных плагина. Первая команда заново генерирует содержимое <code>dist/</code> из файлов <code>src/</code>. Вариант <code>node build.cjs R7.project.json</code> берёт сохранённый проект. Полученные <code>dist/screens.json</code> и <code>dist/R7.mcpack</code> устанавливайте вместе. При ручной сборке другого плагина сначала перенесите нужный screens.json в корень проекта. Инструкции для PHP и Java находятся в README каждой платформы. При ручном редактировании готового RP упаковывайте его содержимое так, чтобы <code>manifest.json</code> был в корне ZIP. Поменяйте расширение на <code>.mcpack</code>.</p></section>
+<section id="errors"><h2>Если меню выглядит иначе</h2>
+<details open><summary>Вижу стандартный список и метку [R7:…]</summary><p>В стандартном оглавлении служебной метки быть не должно. Если она видна в самом разделе, проверьте принятие ресурсов, приоритет паков, версию в манифесте и конфликт с другими правками <code>ui/server_form.json</code>. Для проверки оставьте в тестовом мире один интерфейсный пак и посмотрите журнал содержимого клиента.</p></details>
+<details open><summary>Фон есть, но у карточек пустые места</summary><p>Сверьте количество кнопок и индексы с таблицей. Проверьте регистр путей <code>image</code> и <code>altImage</code>, наличие PNG в установленном паке и совпадение редакций конфигурации сервера и клиента.</p></details>
+<details open><summary>Подпись или всё окно обрезается</summary><p>Сократите текст до одной или двух строк. Если за край выходит панель, уменьшите масштаб GUI в игре или соберите компактную версию. На телефоне проверьте нажатия в обоих нижних углах.</p></details>
+<details open><summary>Как проверить обновление перед публикацией</summary><p>На тестовом мире проверьте все семь экранов, выход крестиком, обычную форму другого плагина и повторное подключение. Двумя аккаунтами проверьте независимость настроек. Для отката восстановите предыдущие копии паков, конфигурации и файлов мира.</p></details>
+<footer>Ориентир для семи экранов — <a href="https://talk.24serv.pro/t/oczenite-skill-dlya-json-ui/34626/1">первое сообщение Daddy на 24serv</a>. По иллюстрациям 01–06 и 08 создана самостоятельная реализация. Оригиналы скриншотов и приватные материалы автора в архив не включены.
+<p>Для сверки API использованы <a href="https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/ui/server_form.json">пример Mojang</a>, <a href="https://wiki.bedrock.dev/json-ui/modifying-server-forms">Bedrock Wiki</a>, <a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server-ui/actionformdata">ActionFormData</a>, <a href="https://doc.pmmp.io/en/rtfd/resourcepacks.html">документация PMMP</a> и <a href="https://github.com/CloudburstMC/Nukkit">Cloudburst Nukkit</a>.</p>
+<p>Превью строится программно. Исходное оформление пропуска проверено в Minecraft Bedrock 1.26.71 на локальном PMMP. Для каждого нового экспорта проверьте реальный клиент и целевое ядро.</p></footer></main></body></html>

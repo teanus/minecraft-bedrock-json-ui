@@ -1,0 +1,74 @@
+{
+  "format": "r7.blueprint.2",
+  "theme": {
+    "color": "#09666c",
+    "night": "#10283a",
+    "accent": "#59e7c2",
+    "paper": "#e3e7dc",
+    "version": 4
+  },
+  "profile": {
+    "level": 8,
+    "claimedThrough": 5,
+    "xp": 1250,
+    "goal": 2500,
+    "balance": 210
+  },
+  "screens": {
+    "pass1": {
+      "title": "Путь следопыта",
+      "buttons": {
+        "5": {
+          "icon": "emerald",
+          "text": "Ур. {tier}\n×{amount}",
+          "reward": "gems",
+          "amount": 30
+        }
+      }
+    },
+    "home": {
+      "buttons": {
+        "0": {
+          "text": "Путь следопыта",
+          "action": "open:pass1"
+        }
+      }
+    }
+  },
+  "extra": [
+    {
+      "id": "camp",
+      "title": "Лагерь",
+      "body": "{player}   •   Уровень {level}\nВ кошельке  {balance} фрагм.",
+      "columns": 2,
+      "buttons": [
+        {
+          "id": "journey",
+          "text": "Путь следопыта",
+          "icon": "leaf",
+          "style": "primary",
+          "action": "open:pass1"
+        },
+        {
+          "id": "supply",
+          "text": "Припасы дня",
+          "icon": "gift",
+          "action": "open:daily"
+        },
+        {
+          "id": "trade",
+          "text": "Обмен фрагментов",
+          "icon": "shard",
+          "action": "open:shop"
+        },
+        {
+          "id": "route",
+          "text": "Карта маршрута",
+          "icon": "flag",
+          "style": "success",
+          "action": "info:Добывайте блоки в выживании и забирайте награды уровней."
+        }
+      ]
+    }
+  ]
+}

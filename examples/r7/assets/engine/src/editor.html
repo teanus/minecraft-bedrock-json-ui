@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рубин • Конструктор Bedrock JSON UI</title>
+<style>
+:root{color-scheme:dark;--bg:#11131c;--layer:#191d29;--line:#323744;--fg:#f5f4f6;--dim:#a8b0c3;--gold:#ffd488;--light:#ffe8bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea,summary,label.file{transition:border-color .12s;background:#222736;border:1px solid #373f51;border-radius:7px;padding:8px 11px}
+button,select,summary,label.file,input[type=color]{cursor:pointer}button:hover,label.file:hover,select:hover{background:#313849}button:active{transform:translateY(1px)}
+*:focus-visible{outline:2px solid var(--gold);outline-offset:2px}input,select,textarea{width:100%;background:#131621}textarea{resize:vertical;display:block;min-height:60px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.4px}h2{font-size:17px}small,.small{font-size:12.5px;color:var(--dim)}header,.between,.line,.pills{display:flex;align-items:center;gap:8px}
+.between,header{justify-content:space-between;flex-wrap:wrap}header{padding:16px 2.6%;border-bottom:1px solid var(--line)}
+header .line{gap:10px;flex-wrap:wrap}.logo{image-rendering:pixelated;width:44px;height:44px;border-radius:9px}
+main{max-width:1720px;margin:auto;padding:20px 2.6%;display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:21px;align-items:start}
+.primary{background:var(--gold);color:#261c24;font-weight:650;border-color:var(--gold)}.primary:hover{background:var(--light)}
+section,aside{min-width:0}aside,.panel{background:var(--layer);border:1px solid var(--line);border-radius:12px}
+aside{padding:18px;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+nav button{padding:9px 2px;display:grid;gap:6px;justify-items:center;background:#1b202c;border-color:#282f3f;font-size:13px}
+nav canvas{width:28px;height:28px;image-rendering:pixelated}
+nav button.on,.pills button.on{color:var(--gold);background:#352c2e;border-color:#ac834b}
+.pills{gap:0}.pills button{font-size:13px;padding:6px 14px;border-radius:0}.pills button:first-child{border-radius:7px 0 0 7px}.pills button:last-child{border-radius:0 7px 7px 0}
+.board{position:relative;background:radial-gradient(ellipse,#303548,#131620 95%);padding:3.5%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game{display:block;width:100%;position:relative;aspect-ratio:400/238;image-rendering:pixelated}
+#game canvas{width:100%;display:block;image-rendering:pixelated}
+.hit{position:absolute;border-radius:0;background:transparent;border:0;outline:none;padding:0}
+.hit:hover,.hit:focus-visible{background:#fff2;outline:2px solid #fff7cd;outline-offset:-3px}
+.hit.selected{outline:2px dashed #ffe388;outline-offset:-2px}
+#bar{padding:13px 16px;border-bottom:1px solid var(--line)}#status{padding:12px 16px;font-size:13px;color:#c9d0df;min-height:44px;border-top:1px solid var(--line)}
+aside label:not(.file){display:block;margin-top:12px;color:#bbc3d6;font-size:13px}aside input,aside select,aside textarea{margin-top:5px;color:var(--fg);font-size:14px}
+hr{margin:17px 0;border:none;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+small{display:block}.gap{margin-top:12px}.soft{padding:15px 17px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.colors{display:flex;gap:10px;align-items:center}.colors label{display:grid;justify-items:center;font-size:12px;color:var(--dim);gap:4px}
+input[type=color]{width:52px;height:31px;padding:1px 3px}.export{display:grid;grid-template-columns:1.75fr 1fr;gap:8px}.link{background:none;color:var(--gold);border:0;padding:4px 0;text-align:left}
+details{margin-top:12px;color:var(--dim)}summary{background:none;border:0;padding:6px 0;color:var(--fg)}details p{margin-bottom:9px}
+dialog{max-width:min(420px,95vw);padding:24px;background:#1d2130;color:white;border:1px solid #454d61;border-radius:12px}dialog::backdrop{background:#050610b3}dialog p{margin:16px 0 22px;white-space:pre-line;overflow-wrap:anywhere}code{color:var(--light)}
+@media(max-width:1140px){main{grid-template-columns:minmax(0,1fr) 305px;gap:14px}nav button{font-size:12px}.board{padding:2%}}
+@media(max-width:940px){main{grid-template-columns:1fr;max-width:840px}aside{max-height:none}header .line{gap:6px}header{padding-block:12px}}
+@media(max-width:585px){header .line{width:100%;justify-content:center}.file,header button{font-size:12px}nav{grid-template-columns:repeat(4,1fr)}nav button{display:flex;align-items:center;justify-content:center}nav canvas{width:19px;height:19px}.board{padding:2px}.soft{padding:13px}main{padding-top:12px}h2{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="line"><canvas class="logo" id="logo"></canvas><div><h1>Рубин <span style="font-weight:400;color:#95a1b6">/ JSON UI</span></h1><small>Конструктор меню Minecraft Bedrock</small></div></div>
+<div class="line"><label class="file" for="import">Открыть проект</label><input hidden id="import" type="file" accept=".json"><button id="save">Сохранить проект</button><button class="primary" id="export">Скачать комплект ↓</button></div>
+</header>
+<main>
+<section>
+<nav id="tabs" aria-label="Экраны"></nav>
+<div class="panel">
+<div id="bar" class="between"><div class="line"><h2 id="screen"></h2><select id="pages" aria-label="Страница пропуска" style="width:auto;padding:4px 6px"></select></div>
+<div class="pills"><button id="play" class="on">Проверка</button><button id="edit">Правка</button></div></div>
+<div class="board"><div id="game"><canvas id="view" width="400" height="238"></canvas><div id="hits"></div></div></div>
+<div id="status" aria-live="polite"></div>
+</div>
+<div class="panel soft gap">
+<div><h2>Палитра</h2><small>Общая для семи экранов</small></div>
+<div class="colors"><label><input type="color" id="color">Шапка</label><label><input type="color" id="paper">Панель</label><label><input type="color" id="night">Баннер</label><label><input type="color" id="accent">Шкала</label></div>
+<select id="palette" style="width:auto" aria-label="Палитра"><option value="">Готовые темы</option><option value="ruby">Рубин</option><option value="ocean">Лагуна</option><option value="iris">Аметист</option><option value="amber">Медь</option></select>
+</div>
+<div class="between gap"><small>Превью использует свой шрифт. Раскладку в игре проверьте на клиенте Bedrock.</small><button class="link" id="reset">Сбросить нажатия</button></div>
+<details><summary>Как перенести изменения на сервер</summary>
+<p>«Сохранить проект» сохраняет редактируемый файл <code>R7.project.json</code>. Для сервера нажмите «Скачать комплект». После каждой новой установки увеличивайте номер сборки, чтобы клиент обновил кэш.</p>
+<p>Для PMMP и Nukkit замените ресурс-пак и <code>screens.json</code> в папке данных плагина. Для BDS используйте каталог <code>RP</code> и <code>BDS/BP</code>, обновив версии в мире. Для локального мира можно импортировать <code>R7-BDS.mcaddon</code> и включить оба пака.</p>
+<p>Проверка в браузере имитирует выбор кнопок. Состояние проверки не попадает в экспорт. Настройки нового профиля применяются при первом входе. Сервер подставляет опыт, баланс, награды и доступные значки пропуска. Подписи событий и набор картинок входят в ресурс-пак.</p></details>
+</section>
+<aside>
+<div class="between"><h2>Экран</h2><code id="tag"></code></div>
+<label>Заголовок<input id="title" maxlength="48"></label>
+<label>Текст баннера<textarea id="body" rows="3" maxlength="210"></textarea></label>
+<details open id="liveInputs"><summary>Стартовые данные игрока</summary>
+<div class="export"><label>Уровень<input type="number" min="1" max="50" id="level"></label><label>Получено до<input type="number" min="0" max="50" id="claimedThrough"></label></div>
+<div class="export"><label>Фрагменты<input type="number" min="0" max="1000000000" id="balance"></label><label>Цель XP<input type="number" min="1" max="1000000" id="goal"></label></div>
+<div class="export"><label>Опыт пропуска<input type="number" min="0" id="xp"></label><label>Опыт шахты<input type="number" min="0" id="mineXp"></label></div>
+<small class="gap">Для новых игроков. Правка сбрасывает пробные нажатия.</small></details>
+<label id="progressBlock">Заполнение шкалы <span id="percent"></span><input type="range" min="0" max="100" id="progress"></label>
+<hr>
+<div class="between"><h2>Кнопка</h2><code id="idx"></code></div>
+<label>Место на экране<select id="which"></select></label>
+<label id="voteBlock">Название события<input id="voteName" maxlength="21"></label>
+<label id="txtBlock">Подпись<textarea id="text" rows="2" maxlength="100"></textarea></label>
+<label id="altBlock">Подпись после выбора<textarea id="alt" rows="2" maxlength="100"></textarea></label>
+<label id="iconBlock">Иконка<select id="icon"></select></label>
+<small class="gap">Сохраняйте переменные в фигурных скобках. Щёлкните по шкале пропуска в режиме «Правка», чтобы изменить строку опыта.</small><div id="rewardBlock" class="export"><label>Начислить<select id="reward"><option value="balance">Фрагменты</option><option value="coins">Монеты</option><option value="keys">Ключи</option><option value="gems">Сапфиры</option></select></label><label>Кол-во<input id="amount" type="number" min="1" max="1000000"></label></div>
+<label id="costBlock">Цена в R7<input id="cost" type="number" min="1" max="1000000"></label>
+<label id="infoBlock">Описание при нажатии<textarea id="info" rows="3" maxlength="450"></textarea></label>
+<small id="act" class="gap"></small>
+<hr>
+<h2>Экспорт</h2><div class="export"><label>Размер окна<select id="scale"><option value="1">400 × 238</option><option value="0.75">300 × 179</option></select></label><label>Версия 1.0.X<input id="version" type="number" min="1" max="65535" step="1"></label></div>
+<button id="shot" class="gap" style="width:100%">Скачать превью PNG</button><button id="pack" class="gap" style="width:100%">Только ресурс-пак</button>
+</aside>
+</main>
+<dialog id="message"><h2 id="msgtitle"></h2><p id="msgbody"></p><button hidden id="buy" class="primary">Купить</button><form method="dialog"><button class="gap">Закрыть</button></form></dialog>
+<script>
+/*CODE*/
+</script></body>
+</html>

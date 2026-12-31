@@ -1,0 +1,94 @@
+{
+  "format": "uix/1",
+  "namespace": "polaris",
+  "name": "Полярная станция • HUD",
+  "version": [
+    1,
+    0,
+    1
+  ],
+  "animations": {
+    "appear": {
+      "anim_type": "alpha",
+      "easing": "out_quad",
+      "from": 0,
+      "to": 1,
+      "duration": 0.65
+    }
+  },
+  "overlays": {
+    "signal": {
+      "size": [
+        115,
+        25
+      ],
+      "target": {
+        "file": "ui/hud_screen.json",
+        "namespace": "hud",
+        "control": "root_panel",
+        "props": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -7,
+            8
+          ]
+        }
+      },
+      "children": [
+        {
+          "id": "plate",
+          "type": "panel",
+          "style": {
+            "color": "#142640",
+            "accent": "#32c6ae"
+          }
+        },
+        {
+          "id": "pin",
+          "type": "sprite",
+          "rect": [
+            5,
+            4,
+            16,
+            16
+          ],
+          "style": {
+            "pixels": [
+              "...w...",
+              "..wcw..",
+              "..wcw..",
+              ".wctcw.",
+              "wccyccw",
+              ".wctcw.",
+              "..wcw..",
+              "...w..."
+            ],
+            "palette": {
+              "w": "#f8ffe6",
+              "c": "#4ceed0",
+              "t": "#318cbc",
+              "y": "#ffe459"
+            }
+          },
+          "animate": {
+            "alpha": "appear"
+          }
+        },
+        {
+          "id": "sign",
+          "type": "text",
+          "text": "Полярная база",
+          "rect": [
+            26,
+            3,
+            85,
+            18
+          ],
+          "align": "left",
+          "color": "#7ffede"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "uix/1",
+  "namespace": "plume", "version": [1,0,1],
+  "name": "Перо",
+  "screens": {
+    "main": {
+      "size": [
+        222,
+        94
+      ],
+      "title": "Почта",
+      "children": [
+        {
+          "type": "panel",
+          "id": "paper",
+          "style": {
+            "color": "#493758"
+          }
+        },
+        {
+          "type": "title",
+          "id": "headline",
+          "rect": [
+            12,
+            7,
+            198,
+            19
+          ],
+          "fontScale": 1.2
+        },
+        {
+          "type": "text",
+          "id": "greeting",
+          "rect": [
+            10,
+            28,
+            202,
+            19
+          ],
+          "text": "{player}, новых писем нет."
+        },
+        {
+          "type": "button",
+          "id": "dismiss",
+          "rect": [
+            44,
+            54,
+            134,
+            29
+          ],
+          "text": "Закрыть",
+          "style": {
+            "icon": "mail",
+            "color": "#935778"
+          },
+          "action": "close"
+        }
+      ]
+    }
+  }
+}

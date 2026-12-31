@@ -1,0 +1,28 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "R7 • Серверные меню",
+    "description": "Демо семи форм R7. Используйте часы на блоке.",
+    "uuid": "042aae69-7d6c-49fb-a902-1b71d4dee734",
+    "version": [1, 0, 2],
+    "min_engine_version": [1, 21, 90]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "69fcd097-60ab-4c42-857d-12672acf1b47",
+      "version": [1, 0, 2]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "a251dc19-2f51-4b86-810e-de8bad2af0dc",
+      "version": [1, 0, 2]
+    }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.0.0" },
+    { "module_name": "@minecraft/server-ui", "version": "2.0.0" }
+  ]
+}

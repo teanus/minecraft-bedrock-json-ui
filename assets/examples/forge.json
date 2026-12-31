@@ -1,0 +1,21 @@
+{
+ "format":"uix/1","namespace":"embervault","name":"Кузница","entry":"forge","version":[1,0,1],
+ "defaults":{"quality":70,"limit":100,"temper":"1"},
+ "animations":{"appear":{"anim_type":"alpha","from":0,"to":1,"duration":0.24,"easing":"out_quad"}},
+ "styles":{"button":{"color":"#50332b","edge":"#c58a58","iconSize":17},"card":{"color":"#293441","edge":"#607589","texture":"grain","iconSize":22}},
+ "screens":{"forge":{"title":"Кузница","size":[288,198],"children":[
+  {"id":"wall","type":"panel","style":{"color":"#191d26","edge":"#bd8655"},"animate":{"alpha":"appear"}},
+  {"id":"mark","type":"icon","style":{"icon":"forge"},"rect":[10,5,24,24],"animate":{"alpha":"appear"}},
+  {"id":"heading","type":"title","rect":[40,5,180,24],"fontScale":1.35,"color":"#ffd79b","align":"left","animate":{"alpha":"appear"}},
+  {"id":"exit","type":"close","rect":[258,7,20,20],"animate":{"alpha":"appear"}},
+  {"id":"quality_text","type":"value","rect":[12,35,125,21],"text":"Прочность {quality}%","align":"left","animate":{"alpha":"appear"}},
+  {"id":"quench","type":"toggle","text":"Закалка","action":"toggle:temper","rect":[151,34,125,23],"style":{"color":"#303946"},"animate":{"alpha":"appear"}},
+  {"id":"less","type":"button","rect":[12,62,23,22],"action":"inc:quality:-10:0:100","style":{"icon":"minus","iconAlign":"center"},"animate":{"alpha":"appear"}},
+  {"id":"gauge","type":"slider","rect":[41,67,206,12],"meter":{"value":"quality","max":"limit","steps":10},"style":{"color":"#31293b","accent":"#f9aa47","segments":10},"animate":{"alpha":"appear"}},
+  {"id":"more","type":"button","rect":[253,62,23,22],"action":"inc:quality:10:0:100","style":{"icon":"plus","iconAlign":"center"},"animate":{"alpha":"appear"}},
+  {"id":"prompt","type":"text","rect":[12,88,258,18],"text":"Выберите рецепт","color":"#edbe8a","align":"left","animate":{"alpha":"appear"}},
+  {"id":"recipes","type":"grid","columns":2,"gap":6,"rect":[12,110,264,76],"children":[
+    {"repeat":[{"icon":"sword","name":"Меч"},{"icon":"shield","name":"Щит"},{"icon":"axe","name":"Топор"},{"icon":"helm","name":"Шлем"}],"type":"card","id":"craft_[[icon]]","text":"[[name]]","action":"event:forge_[[icon]]","style":{"icon":"[[icon]]"},"animate":{"alpha":"appear"}}
+  ]}
+ ]}}
+}
